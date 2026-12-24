@@ -62,6 +62,11 @@ export default {
         },
         silver: "hsl(var(--silver))",
         "soft-gray": "hsl(var(--soft-gray))",
+        "cp-blue": "#0878FF",
+        "cp-graphite": "#111318",
+        "cp-white": "#FAFAFC",
+        "cp-gray": "#EEF0F4",
+        "cp-cyan": "#42CFFF",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

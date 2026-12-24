@@ -3,9 +3,9 @@ import { Link, useLocation } from "react-router-dom";
 
 export default function FloatingButtons() {
   const location = useLocation();
-  const isSpotsPage = location.pathname === "/spots";
+  const isHidden = location.pathname === "/" || location.pathname === "/spots";
 
-  if (isSpotsPage) return null;
+  if (isHidden) return null;
 
   return (
     <div className="fixed bottom-6 right-6 z-50 lg:hidden animate-slide-down">
