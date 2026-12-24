@@ -1,8 +1,8 @@
 import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
-import { Zap, ArrowLeft, MapPin } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft, MapPin } from "lucide-react";
 import SEO from "@/components/SEO";
+import chargePushWatermark from "@/assets/landing/chargepush-watermark.png";
 
 const NotFound = () => {
   const location = useLocation();
@@ -12,36 +12,45 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center text-center px-4 py-16">
-      <SEO 
-        title="404 — Wrong Turn | ChargePush"
+    <div className="relative flex min-h-[72vh] flex-col items-center justify-center text-center px-5 py-20 overflow-hidden">
+      <SEO
+        title="404 — Page Not Found | ChargePush"
         description="The page you are looking for does not exist on ChargePush."
         noindex={true}
       />
-      <div className="w-20 h-20 gradient-primary rounded-3xl flex items-center justify-center shadow-xl mb-6 animate-pulse">
-        <Zap className="w-10 h-10 text-white" />
-      </div>
-      <h1 className="font-display font-black text-4xl md:text-5xl text-foreground mb-3">
-        Looks like you've taken a wrong turn.
-      </h1>
-      <p className="text-lg text-muted-foreground max-w-md mb-8 font-medium">
-        Let's get you back on the road. Find nearby charging access or return to the homepage.
+      <img
+        src={chargePushWatermark}
+        alt=""
+        width={689}
+        height={471}
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute w-[360px] opacity-[0.06]"
+      />
+      <p className="relative z-10 text-[12px] font-bold uppercase tracking-[0.18em] text-[#0878FF] mb-3">
+        Error 404
       </p>
-      <div className="flex flex-wrap gap-4 justify-center">
-        <Button asChild className="gradient-primary text-white px-8 py-3 rounded-xl font-bold shadow-lg flex items-center gap-2">
-          <Link to="/spots">
-            <MapPin className="w-4 h-4" /> Find a Charge
-          </Link>
-        </Button>
-        <Button asChild variant="outline" className="px-8 py-3 rounded-xl font-semibold flex items-center gap-2">
-          <Link to="/">
-            <ArrowLeft className="w-4 h-4" /> Return Home
-          </Link>
-        </Button>
+      <h1 className="relative z-10 font-display font-bold text-[34px] sm:text-[48px] text-[#111318] tracking-[-0.03em] leading-[1.06] mb-4 max-w-xl">
+        Looks like you took a wrong turn.
+      </h1>
+      <p className="relative z-10 text-[15.5px] sm:text-[17px] text-[#555F70] max-w-md mb-8 leading-relaxed">
+        Let&apos;s get you back on the road. Find nearby charging access or return to the homepage.
+      </p>
+      <div className="relative z-10 flex flex-wrap gap-3.5 justify-center">
+        <Link
+          to="/spots"
+          className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0878FF] hover:bg-[#0666DC] text-white font-semibold text-[14.5px] shadow-[0_12px_28px_-10px_rgba(8,120,255,0.58)] transition-all"
+        >
+          <MapPin className="w-4 h-4" /> Find Chargers
+        </Link>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#EEF0F4] hover:bg-[#E2E6EE] text-[#111318] font-semibold text-[14.5px] transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" /> Return Home
+        </Link>
       </div>
     </div>
   );
 };
 
 export default NotFound;
-

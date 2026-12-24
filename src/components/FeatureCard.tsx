@@ -12,19 +12,19 @@ export default function FeatureCard({ icon: Icon, title, description, variant = 
   return (
     <div
       className={cn(
-        "group p-6 rounded-2xl transition-all duration-500 hover:-translate-y-1.5",
-        variant === "default" && "bg-gradient-to-b from-white via-white to-slate-50/80 border border-slate-200/90 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-6px_rgba(15,23,42,0.05)] hover:shadow-xl hover:border-primary/30",
-        variant === "glass" && "bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-md hover:shadow-xl",
-        variant === "gradient" && "bg-gradient-to-br from-primary/10 via-blue-50/40 to-cyan-50/20 border border-primary/20 shadow-md hover:shadow-xl hover:border-primary/40"
+        "group h-full p-6 rounded-[22px] border transition-all duration-300 hover:-translate-y-1",
+        variant === "default" && "bg-white border-[#E2E6ED] shadow-[0_12px_32px_-18px_rgba(17,19,24,0.12)] hover:border-[#C5D8F5] hover:shadow-[0_20px_44px_-18px_rgba(17,19,24,0.16)]",
+        variant === "glass" && "bg-white/[0.94] border-[#E2E6ED] shadow-[0_12px_32px_-18px_rgba(17,19,24,0.12)] hover:border-[#C5D8F5]",
+        variant === "gradient" && "bg-[#F7F9FC] border-[#DDE4EE] hover:bg-white hover:border-[#B6D6FF] hover:shadow-[0_20px_44px_-18px_rgba(8,120,255,0.16)]"
       )}
     >
-      <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-md">
-        <Icon className="w-6 h-6 text-primary-foreground" />
+      <div className="w-11 h-11 rounded-xl bg-[#EEF0F4] group-hover:bg-[#0878FF] text-[#0878FF] group-hover:text-white flex items-center justify-center mb-4 transition-colors duration-300">
+        <Icon className="w-5 h-5" />
       </div>
-      <h3 className="font-display font-semibold text-lg text-card-foreground mb-2">
+      <h3 className="font-display font-bold text-[18px] text-[#111318] tracking-tight mb-2">
         {title}
       </h3>
-      <p className="text-sm text-muted-foreground leading-relaxed">
+      <p className="text-[14px] text-[#555F70] leading-relaxed">
         {description}
       </p>
     </div>

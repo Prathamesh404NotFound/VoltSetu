@@ -10,7 +10,7 @@ export default function Privacy() {
         description="ChargePush Privacy Policy. How we collect, use, and protect your personal data on the ChargePush EV charging network."
         noindex={false}
       />
-      <main className="min-h-screen pt-28 pb-24">
+      <main className="min-h-screen pt-28 pb-24 bg-[#FAFAFC] text-[#111318]">
         <div className="page-shell">
           <div className="max-w-3xl mx-auto">
             {/* Header */}

@@ -64,29 +64,28 @@ export default function CityPage() {
     return (
       <div className="pt-24">
         <SEO title={launchTitle} description={launchDescription} canonical={`/city/${city.slug}`} noindex={city.slug !== "kolhapur"} />
-        <section className="relative py-20 bg-slate-900 overflow-hidden">
-          <div className="absolute top-10 right-10 w-72 h-72 bg-primary/20 rounded-full blur-3xl animate-blob" />
-          <div className="container mx-auto px-4 relative z-10">
+        <section className="relative pt-24 pb-16 cp-hero-canvas overflow-hidden border-b border-[#E2E6ED]">
+          <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-primary text-sm font-medium mb-6">
-                <Rocket className="w-4 h-4" /> Coming soon to {city.name}, {city.state}
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0878FF]/10 text-[#0878FF] text-xs font-bold uppercase tracking-[0.14em] mb-5">
+                <Rocket className="w-3.5 h-3.5" /> Coming soon to {city.name}, {city.state}
               </div>
-              <h1 className="font-display font-bold text-3xl md:text-5xl text-white leading-tight mb-6">
+              <h1 className="font-display font-bold text-[34px] sm:text-[46px] lg:text-[54px] text-[#111318] tracking-[-0.035em] leading-[1.05] mb-5">
                 ChargePush is on its way to{" "}
-                <span className="text-gradient">{city.name}</span>
+                <span className="text-[#0878FF]">{city.name}</span>
               </h1>
-              <p className="text-lg text-white/70 max-w-xl mb-8 leading-relaxed">
+              <p className="text-[16px] sm:text-[17px] text-[#4C5566] max-w-xl mb-8 leading-relaxed">
                 {city.seo?.sub}
               </p>
-              <div className="flex flex-wrap gap-4">
-                <Button asChild className="px-8 py-4 rounded-xl gradient-primary text-white font-semibold text-lg shadow-xl hover:opacity-90 transition-all btn-forward">
+              <div className="flex flex-wrap gap-3.5">
+                <Button asChild className="px-7 py-3.5 h-auto rounded-full bg-[#0878FF] hover:bg-[#0666DC] text-white font-semibold text-[15px] shadow-[0_12px_28px_-10px_rgba(8,120,255,0.58)]">
                   <Link to="/host">
-                    <Flame className="w-5 h-5" /> Become a Launch Host
+                    <Flame className="w-4 h-4" /> Become a Launch Host
                   </Link>
                 </Button>
-                <Button variant="outline" asChild className="px-8 py-4 rounded-xl bg-white/5 border-white/20 text-white font-semibold text-lg hover:bg-white/15 transition-all btn-forward">
+                <Button variant="outline" asChild className="px-7 py-3.5 h-auto rounded-full bg-white border-[#D4DBE6] text-[#111318] font-semibold text-[15px] hover:bg-[#EEF0F4]">
                   <Link to="/spots">
-                    <MapPin className="w-4 h-4" /> Explore Live Cities
+                    <MapPin className="w-4 h-4 text-[#0878FF]" /> Explore Live Cities
                   </Link>
                 </Button>
               </div>
@@ -154,36 +153,35 @@ export default function CityPage() {
       <SEO title={title} description={description} canonical={`/city/${city.slug}`} />
 
       {/* Hero */}
-      <section className="relative py-20 gradient-hero overflow-hidden">
-        <div className="absolute top-10 left-10 w-72 h-72 bg-primary/15 rounded-full blur-3xl animate-blob" />
-        <div className="container mx-auto px-4 relative z-10">
+      <section className="relative pt-24 pb-16 cp-hero-canvas overflow-hidden border-b border-[#E2E6ED]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-primary text-sm font-medium mb-6">
-              <MapPin className="w-4 h-4" /> {city.name}, {city.state}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0878FF]/10 text-[#0878FF] text-xs font-bold uppercase tracking-[0.14em] mb-5">
+              <MapPin className="w-3.5 h-3.5" /> {city.name}, {city.state}
               {city.launch && (
-                <span className="px-2 py-0.5 rounded-full bg-primary/20 text-xs font-semibold">Featured City</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#0878FF]/15 text-[11px] font-semibold">Featured City</span>
               )}
               {!city.active && (
-                <span className="px-2 py-0.5 rounded-full bg-white/15 text-white/80 text-xs font-semibold">Coming Soon</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#111318]/10 text-[#3A4150] text-[11px] font-semibold">Coming Soon</span>
               )}
             </div>
-            <h1 className="font-display font-bold text-3xl md:text-5xl text-white leading-tight mb-6">
+            <h1 className="font-display font-bold text-[34px] sm:text-[46px] lg:text-[54px] text-[#111318] tracking-[-0.035em] leading-[1.05] mb-5">
               EV Charging Access in{" "}
-              <span className="text-gradient">{city.name}</span>
+              <span className="text-[#0878FF]">{city.name}</span>
             </h1>
-            <p className="text-lg text-white/70 max-w-xl mb-8 leading-relaxed">
+            <p className="text-[16px] sm:text-[17px] text-[#4C5566] max-w-xl mb-8 leading-relaxed">
               {city.seo?.sub ??
                 "Book a verified host charging spot near you. Find power, charge, and keep moving anywhere in the city."}
             </p>
-            <div className="flex flex-wrap gap-4">
-              <Button asChild className="px-8 py-4 rounded-xl gradient-primary text-white font-semibold text-lg shadow-xl hover:opacity-90 transition-all btn-forward">
+            <div className="flex flex-wrap gap-3.5">
+              <Button asChild className="px-7 py-3.5 h-auto rounded-full bg-[#0878FF] hover:bg-[#0666DC] text-white font-semibold text-[15px] shadow-[0_12px_28px_-10px_rgba(8,120,255,0.58)]">
                 <Link to="/spots">
-                  <Zap className="w-5 h-5" /> Find a Charge
+                  <Zap className="w-4 h-4" /> Find Chargers
                 </Link>
               </Button>
-              <Button variant="outline" asChild className="px-8 py-4 rounded-xl bg-white/5 border-white/20 text-white font-semibold text-lg hover:bg-white/15 transition-all btn-forward">
+              <Button variant="outline" asChild className="px-7 py-3.5 h-auto rounded-full bg-white border-[#D4DBE6] text-[#111318] font-semibold text-[15px] hover:bg-[#EEF0F4]">
                 <Link to="/host">
-                  <IndianRupee className="w-5 h-5" /> Power Your Neighborhood
+                  <IndianRupee className="w-4 h-4 text-[#0878FF]" /> Become a Partner
                 </Link>
               </Button>
             </div>

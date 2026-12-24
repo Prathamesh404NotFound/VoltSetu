@@ -170,25 +170,25 @@ export default function HeroSection() {
           <div className="absolute top-1/2 -translate-y-1/2 left-[18%] right-[18%] h-[12px] bg-[#0878FF]/14 blur-xl" />
         </div>
 
-        {/* Layer 4: Foreground Dominant Electric Motorcycle (clipped inside stage so it never overlaps buttons!) */}
+        {/* Layer 4: Foreground Dominant Electric Motorcycle (enlarged main visual, clipped below buttons!) */}
         <motion.div
           style={shouldReduceMotion ? undefined : { x: bikeX, y: bikeY }}
           initial={shouldReduceMotion ? false : { opacity: 0, y: 18, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="pointer-events-none absolute inset-x-0 bottom-1.5 sm:bottom-2 z-30 flex items-end justify-center px-2 sm:px-6 h-[94%]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 sm:bottom-0.5 z-30 flex items-end justify-center px-2 sm:px-6 h-[100%]"
         >
           <div className="relative h-full w-full flex items-end justify-center">
             <div
-              className="pointer-events-none absolute bottom-[2%] left-1/2 -translate-x-1/2 w-[min(480px,70%)] h-5 sm:h-7 rounded-[100%] bg-[#111318]/44 blur-xl"
+              className="pointer-events-none absolute bottom-[2%] left-1/2 -translate-x-1/2 w-[min(560px,78%)] h-6 sm:h-8 rounded-[100%] bg-[#111318]/44 blur-xl"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute bottom-[1.5%] left-1/2 -translate-x-1/2 w-[min(340px,48%)] h-3 sm:h-4 rounded-[100%] bg-[#111318]/55 blur-md"
+              className="pointer-events-none absolute bottom-[1.5%] left-1/2 -translate-x-1/2 w-[min(400px,54%)] h-3.5 sm:h-5 rounded-[100%] bg-[#111318]/55 blur-md"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute bottom-[1%] left-1/2 -translate-x-1/2 w-[min(400px,56%)] h-4 rounded-[100%] bg-[#0878FF]/22 blur-lg"
+              className="pointer-events-none absolute bottom-[1%] left-1/2 -translate-x-1/2 w-[min(460px,62%)] h-4 rounded-[100%] bg-[#0878FF]/24 blur-lg"
               aria-hidden="true"
             />
             <img
@@ -198,7 +198,7 @@ export default function HeroSection() {
               height={610}
               fetchPriority="high"
               decoding="async"
-              className="relative z-10 h-full max-h-[320px] sm:max-h-[390px] lg:max-h-[480px] xl:max-h-[580px] w-auto max-w-[92vw] sm:max-w-[78vw] lg:max-w-[720px] object-contain drop-shadow-[0_20px_30px_rgba(17,19,24,0.28)] select-none"
+              className="relative z-10 h-full max-h-[360px] sm:max-h-[430px] lg:max-h-[540px] xl:max-h-[630px] w-auto max-w-[96vw] sm:max-w-[84vw] lg:max-w-[820px] object-contain drop-shadow-[0_24px_38px_rgba(17,19,24,0.3)] select-none"
             />
           </div>
         </motion.div>

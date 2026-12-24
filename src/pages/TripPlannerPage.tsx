@@ -1,28 +1,21 @@
 /**
- * VoltSetu Trip Planner (Round 32) — dedicated standalone page.
- *
- * Riders enter a start point and destination; the planner geocodes both via
- * Nominatim (OpenStreetMap), pulls a driving route from OSRM, and lists every
- * VoltSetu spot (host + network stations) within the corridor, ranked by
- * distance from the start with ₹/km pricing so riders pick the cheapest
- * stop on the way. Entry points: navbar "Trip Planner" link and the
- * "On My Way" toggle on Find Spots.
+ * ChargePush Route Planner — dedicated standalone page.
+ * Preserves existing geocoding, corridor matching, and spot selection logic.
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Route, Navigation2, Loader2, AlertCircle, Zap, MapPinned, BatteryCharging, IndianRupee, ArrowRight } from "lucide-react";
+import { Navigation2, Loader2, MapPinned, IndianRupee, ArrowRight } from "lucide-react";
 import SEO from "@/components/SEO";
+import PageHero from "@/components/landing/PageHero";
 import CTABanner from "@/components/CTABanner";
 import ResponsiveContainer from "@/components/ui/responsive-container";
 import { Button } from "@/components/ui/button";
 import { TripPlannerPanel, type TripSpot } from "@/components/TripPlannerPanel";
-import { useT } from "@/lib/i18n";
 import { getAllChargingSpots } from "@/lib/hostRegistration";
 import { getAllNetworkStations, mergeNetworkStations } from "@/lib/networkStationsService";
 import { toast } from "sonner";
 
 export default function TripPlannerPage() {
-  const t = useT();
   const [spots, setSpots] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedSpot, setSelectedSpot] = useState<any | null>(null);
@@ -36,8 +29,8 @@ export default function TripPlannerPage() {
             lat: s.coordinates?.lat,
             lng: s.coordinates?.lng,
             isAvailable: s.availableHours === undefined,
-          })),
-        ),
+          }))
+        )
       )
       .catch((err) => {
         console.error(err);
@@ -57,27 +50,34 @@ export default function TripPlannerPage() {
         city: s.city,
         isAvailable: s.isAvailable,
       })),
-    [spots],
+    [spots]
   );
 
   if (selectedSpot) {
     return (
-      <div className="pt-24 pb-16">
+      <div className="pt-24 pb-16 min-h-screen bg-[#FAFAFC]">
         <SEO title={`${selectedSpot.name} — ChargePush Route`} description={`Charging stop on your route: ${selectedSpot.name}.`} />
         <ResponsiveContainer size="xl" className="py-6">
-          <Link to="/route" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-4 font-semibold">
+          <button
+            type="button"
+            onClick={() => setSelectedSpot(null)}
+            className="inline-flex items-center gap-1.5 text-sm text-[#4C5566] hover:text-[#111318] mb-5 font-semibold"
+          >
             <ArrowRight className="w-4 h-4 rotate-180" /> Back to ChargePush Route
-          </Link>
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <h1 className="font-display font-bold text-xl text-foreground mb-1">{selectedSpot.name}</h1>
-            <p className="text-sm text-muted-foreground mb-4">
-              {selectedSpot.city ?? "India"} · ₹{(selectedSpot.pricePerHour ?? 10)}/hr
+          </button>
+          <div className="rounded-[24px] border border-[#E2E6ED] bg-white p-6 sm:p-8 shadow-sm max-w-2xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0878FF] mb-1.5">
+              Route Stop
             </p>
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => setSelectedSpot(null)} variant="outline" size="sm" className="font-semibold">
+            <h1 className="font-display font-bold text-2xl text-[#111318] mb-1">{selectedSpot.name}</h1>
+            <p className="text-sm text-[#555F70] mb-6">
+              {selectedSpot.city ?? "India"} · ₹{selectedSpot.pricePerHour ?? 10}/hr
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Button onClick={() => setSelectedSpot(null)} variant="outline" size="sm" className="rounded-full font-semibold px-5">
                 Keep planning
               </Button>
-              <Button asChild size="sm" className="font-semibold btn-forward">
+              <Button asChild size="sm" className="rounded-full font-semibold px-5 bg-[#0878FF] hover:bg-[#0666DC] text-white">
                 <Link to="/spots">Browse all charging access</Link>
               </Button>
             </div>
@@ -88,74 +88,73 @@ export default function TripPlannerPage() {
   }
 
   return (
-    <div className="pt-24">
+    <div className="min-h-screen bg-[#FAFAFC] text-[#111318]">
       <SEO
-        title="ChargePush Route — Plan Your Charge Along Your Journey"
-        description="Enter your starting point and destination. ChargePush Route surfaces every verified charging access point along your drive so you can charge and keep moving."
+        title="ChargePush Route Planner — Plan EV Charging Along Your Journey"
+        description="Enter your starting point and destination. ChargePush Route surfaces verified EV charging access directly along your drive so you can charge and keep moving."
       />
 
-      <section className="relative py-16 gradient-hero overflow-hidden">
-        <div className="absolute inset-0 opacity-20" aria-hidden>
-          <img src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?w=1600&q=60" alt="" className="w-full h-full object-cover" />
-        </div>
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-6">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur px-4 py-1.5 text-xs font-bold text-white mb-4">
-              <Route className="w-3.5 h-3.5" /> ChargePush Route
-            </div>
-            <h1 className="font-display font-black text-3xl md:text-5xl text-white mb-4">
-              Charge along the way.
-            </h1>
-            <p className="text-white/80 max-w-xl mx-auto font-medium text-base">
-              Plan your journey and discover charging spots that fit your route.
-            </p>
+      <PageHero
+        eyebrow="Route Planner"
+        title={
+          <>
+            Charge <span className="text-[#0878FF]">along the way.</span>
+          </>
+        }
+        subtitle="Plan your journey and discover charging spots that fit directly along your route."
+        align="center"
+        compact
+      />
+
+      <section className="py-12 sm:py-16 min-h-[45vh]">
+        <div className="max-w-3xl mx-auto px-5 sm:px-8">
+          <div className="rounded-[24px] bg-white border border-[#E2E6ED] p-4 sm:p-6 shadow-[0_14px_34px_-18px_rgba(17,19,24,0.12)]">
+            {loading ? (
+              <div className="flex items-center justify-center gap-2 text-[#555F70] py-16 font-medium">
+                <Loader2 className="w-5 h-5 animate-spin text-[#0878FF]" /> Loading ChargePush Network…
+              </div>
+            ) : (
+              <TripPlannerPanel spots={tripSpots} onPickSpot={setSelectedSpot} />
+            )}
           </div>
-        </div>
-      </section>
 
-      <section className="py-12 min-h-[40vh]">
-        <div className="container mx-auto px-4 max-w-3xl">
-          {loading ? (
-            <div className="flex items-center justify-center gap-2 text-muted-foreground py-20 font-medium">
-              <Loader2 className="w-5 h-5 animate-spin text-primary" /> Loading ChargePush Network…
-            </div>
-          ) : (
-            <TripPlannerPanel spots={tripSpots} onPickSpot={setSelectedSpot} />
-          )}
-
-          <div className="grid sm:grid-cols-3 gap-4 mt-10">
-            <div className="rounded-2xl border border-border bg-card p-5">
-              <Navigation2 className="w-5 h-5 text-primary mb-2" />
-              <p className="font-bold text-sm text-foreground mb-1">Route Corridor Matching</p>
-              <p className="text-xs text-muted-foreground font-medium">
+          <div className="grid sm:grid-cols-3 gap-4 mt-8">
+            <div className="rounded-[20px] border border-[#E2E6ED] bg-white p-5">
+              <div className="w-9 h-9 rounded-xl bg-[#EEF0F4] text-[#0878FF] flex items-center justify-center mb-3">
+                <Navigation2 className="w-4 h-4" />
+              </div>
+              <p className="font-display font-bold text-[15px] text-[#111318] mb-1">Route Corridor Matching</p>
+              <p className="text-[13px] text-[#555F70] leading-relaxed">
                 Charging spots matched against driving corridors so every result is on your way.
               </p>
             </div>
-            <div className="rounded-2xl border border-border bg-card p-5">
-              <IndianRupee className="w-5 h-5 text-primary mb-2" />
-              <p className="font-bold text-sm text-foreground mb-1">Transparent Pricing</p>
-              <p className="text-xs text-muted-foreground font-medium">
+            <div className="rounded-[20px] border border-[#E2E6ED] bg-white p-5">
+              <div className="w-9 h-9 rounded-xl bg-[#EEF0F4] text-[#0878FF] flex items-center justify-center mb-3">
+                <IndianRupee className="w-4 h-4" />
+              </div>
+              <p className="font-display font-bold text-[15px] text-[#111318] mb-1">Transparent Pricing</p>
+              <p className="text-[13px] text-[#555F70] leading-relaxed">
                 Upfront rates shown per session and distance so you pick the best stop.
               </p>
             </div>
-            <div className="rounded-2xl border border-border bg-card p-5">
-              <MapPinned className="w-5 h-5 text-primary mb-2" />
-              <p className="font-bold text-sm text-foreground mb-1">Unified Network</p>
-              <p className="text-xs text-muted-foreground font-medium">
+            <div className="rounded-[20px] border border-[#E2E6ED] bg-white p-5">
+              <div className="w-9 h-9 rounded-xl bg-[#EEF0F4] text-[#0878FF] flex items-center justify-center mb-3">
+                <MapPinned className="w-4 h-4" />
+              </div>
+              <p className="font-display font-bold text-[15px] text-[#111318] mb-1">Unified Network</p>
+              <p className="text-[13px] text-[#555F70] leading-relaxed">
                 Home hosts and charging spots integrated into one unified route planner.
               </p>
             </div>
           </div>
-
-          <div className="mt-10">
-            <CTABanner
-              variant="dark"
-              title="Charge. Push. Go."
-              subtitle="ChargePush Route keeps every EV journey moving with accessible charging spots along the way."
-            />
-          </div>
         </div>
       </section>
+
+      <CTABanner
+        variant="dark"
+        title="Charge. Push. Go."
+        subtitle="ChargePush Route keeps every EV journey moving with accessible charging spots along the way."
+      />
     </div>
   );
 }

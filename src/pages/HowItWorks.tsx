@@ -1,5 +1,6 @@
 import { MapPin, Search, Navigation, QrCode, Zap, CreditCard, Star, Home, DollarSign, BadgeCheck, Users, TrendingUp, Wallet } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import PageHero from "@/components/landing/PageHero";
 import CTABanner from "@/components/CTABanner";
 import SEO from "@/components/SEO";
 
@@ -22,25 +23,31 @@ const hostSteps = [
   { icon: Wallet, title: "Receive Payouts", desc: "Track earnings live in your dashboard with direct payouts." },
 ];
 
-function StepTimeline({ steps, color }: { steps: typeof riderSteps; color: "primary" | "green" }) {
+function StepTimeline({ steps, accent }: { steps: typeof riderSteps; accent: "blue" | "dark" }) {
   return (
-    <div className="space-y-0">
+    <div className="space-y-3">
       {steps.map((step, i) => {
         const Icon = step.icon;
         return (
-          <div key={i} className="reveal flex gap-6 relative" style={{ transitionDelay: `${i * 0.1}s` }}>
-            {i < steps.length - 1 && (
-              <div className="absolute left-6 top-16 w-0.5 h-full bg-primary/20" />
-            )}
-            <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 relative z-10 shadow-md gradient-primary">
-              <Icon className="w-6 h-6 text-white" />
+          <div
+            key={i}
+            className="flex gap-4 p-5 rounded-[20px] bg-white border border-[#E2E6ED] shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)] hover:border-[#C5D8F5] transition-colors"
+          >
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                accent === "blue" ? "bg-[#0878FF] text-white" : "bg-[#111318] text-white"
+              }`}
+            >
+              <Icon className="w-4 h-4" />
             </div>
-            <div className="pb-10">
-              <div className="text-xs font-bold uppercase tracking-wider mb-1 text-primary">
-                Step {i + 1}
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0878FF] mb-0.5">
+                0{i + 1}
               </div>
-              <h3 className="font-display font-bold text-lg text-foreground mb-1">{step.title}</h3>
-              <p className="text-sm text-muted-foreground font-medium">{step.desc}</p>
+              <h3 className="font-display font-bold text-[17px] text-[#111318] tracking-tight mb-1">
+                {step.title}
+              </h3>
+              <p className="text-[13.5px] text-[#555F70] leading-relaxed">{step.desc}</p>
             </div>
           </div>
         );
@@ -53,82 +60,84 @@ export default function HowItWorks() {
   useScrollReveal();
 
   return (
-    <div className="pt-24">
-      <SEO 
+    <div className="min-h-screen bg-[#FAFAFC] text-[#111318]">
+      <SEO
         title="How ChargePush Works — Charge. Push. Go."
-        description="Learn how to find charging spots, book sessions, and power your neighborhood as a host on The ChargePush Network."
+        description="Learn how to find charging spots, book sessions, and power your neighborhood as a partner on the ChargePush Network."
       />
-      {/* Hero */}
-      <section className="py-20 gradient-hero relative overflow-hidden">
-        <div className="absolute top-10 left-10 w-72 h-72 bg-primary/15 rounded-full blur-3xl animate-blob" />
-        <div className="container mx-auto px-4 relative z-10 text-center">
-          <h1 className="font-display font-black text-3xl md:text-5xl text-white mb-4">
-            How ChargePush Works
-          </h1>
-          <p className="text-lg text-white/70 max-w-xl mx-auto font-medium">
-            Charge. Push. Go. Simple, transparent, and built to keep your journey moving.
-          </p>
-        </div>
-      </section>
 
-      {/* Two Timelines */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-16">
-            {/* Rider */}
+      <PageHero
+        eyebrow="How It Works"
+        title={
+          <>
+            Simple steps to <span className="text-[#0878FF]">keep moving.</span>
+          </>
+        }
+        subtitle="Charge. Push. Go. Transparent workflows built for both EV riders and local charging partners."
+        align="center"
+      />
+
+      <section className="py-16 sm:py-20 bg-[#FAFAFC]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
             <div>
-              <div className="mb-10 reveal">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-bold mb-4">
-                  <Zap className="w-4 h-4" /> For Riders
-                </div>
-                <h2 className="font-display font-black text-2xl md:text-3xl text-foreground">
+              <div className="mb-7">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0878FF]/10 text-[#0878FF] text-[12px] font-bold mb-3">
+                  <Zap className="w-3.5 h-3.5" /> For Riders
+                </span>
+                <h2 className="font-display font-bold text-[26px] sm:text-[32px] text-[#111318] tracking-[-0.025em]">
                   Find, Charge, and Keep Moving
                 </h2>
               </div>
-              <StepTimeline steps={riderSteps} color="primary" />
+              <StepTimeline steps={riderSteps} accent="blue" />
             </div>
 
-            {/* Host */}
             <div>
-              <div className="mb-10 reveal">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 text-primary text-sm font-bold mb-4">
-                  <Home className="w-4 h-4" /> ChargePush Host
-                </div>
-                <h2 className="font-display font-black text-2xl md:text-3xl text-foreground">
+              <div className="mb-7">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#111318] text-white text-[12px] font-bold mb-3">
+                  <Home className="w-3.5 h-3.5" /> For Charging Partners
+                </span>
+                <h2 className="font-display font-bold text-[26px] sm:text-[32px] text-[#111318] tracking-[-0.025em]">
                   Power Your Neighborhood
                 </h2>
               </div>
-              <StepTimeline steps={hostSteps} color="green" />
+              <StepTimeline steps={hostSteps} accent="dark" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Trust */}
-      <section className="py-20 bg-soft-gray">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="font-display font-black text-3xl md:text-4xl text-foreground mb-4 reveal">
+      <section className="py-16 sm:py-20 bg-[#EEF0F4] border-y border-[#E0E5EC]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 text-center">
+          <p className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#0878FF] mb-2">
+            Trust &amp; Clarity
+          </p>
+          <h2 className="font-display font-bold text-[28px] sm:text-[36px] text-[#111318] tracking-[-0.03em] mb-3">
             Built on Trust
           </h2>
-          <p className="text-muted-foreground max-w-lg mx-auto mb-12 reveal font-medium">
+          <p className="text-[#4C5566] max-w-lg mx-auto mb-10 text-[15px]">
             Every interaction on ChargePush is designed to be safe, fair, and transparent.
           </p>
-          <div className="grid sm:grid-cols-3 gap-6 max-w-3xl mx-auto">
+          <div className="grid sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
             {[
               { title: "Verified Identity", desc: "Hosts and riders go through identity verification." },
               { title: "Two-Way Ratings", desc: "Riders rate hosts and hosts rate riders after every session." },
               { title: "Transparent Rates", desc: "Exact costs shown upfront before booking. Zero surprises." },
             ].map((item, i) => (
-              <div key={i} className="reveal p-6 rounded-2xl bg-card border border-border shadow-sm" style={{ transitionDelay: `${i * 0.1}s` }}>
-                <h3 className="font-display font-bold text-foreground mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground font-medium">{item.desc}</p>
+              <div
+                key={i}
+                className="p-6 rounded-[22px] bg-white border border-[#E2E6ED] shadow-[0_12px_30px_-18px_rgba(17,19,24,0.12)] text-left"
+              >
+                <div className="text-[11px] font-bold text-[#0878FF] mb-2">0{i + 1}</div>
+                <h3 className="font-display font-bold text-[18px] text-[#111318] mb-1.5">{item.title}</h3>
+                <p className="text-[13.5px] text-[#555F70] leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <CTABanner />
+      <CTABanner variant="dark" />
     </div>
   );
 }

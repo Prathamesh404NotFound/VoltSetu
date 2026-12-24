@@ -1,22 +1,21 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Home, DollarSign, Shield, Eye, Clock, CheckCircle, ArrowRight, BadgeCheck, Zap, Sliders, ShieldCheck } from "lucide-react";
+import { Home, DollarSign, Shield, Eye, ArrowRight, Sliders, ShieldCheck } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { useAuth } from "@/components/Auth/AuthProvider";
-import hostImg from "@/assets/host-homeowner.jpg";
+import partnerEditorial from "@/assets/landing/partner-editorial.webp";
+import PageHero from "@/components/landing/PageHero";
 import FeatureCard from "@/components/FeatureCard";
 import FAQAccordion from "@/components/FAQAccordion";
 import CTABanner from "@/components/CTABanner";
 import HostRegistrationModal from "@/components/HostRegistration/HostRegistrationModal";
 import EarningsEstimator from "@/components/EarningsEstimator";
-import { Button } from "@/components/ui/button";
 import GoogleLoginModal from "@/components/Auth/GoogleLoginModal";
 import SEO from "@/components/SEO";
 
 const steps = [
-  { icon: Home, title: "LIST", desc: "Set up your charging spot." },
-  { icon: ShieldCheck, title: "VERIFY", desc: "Complete required verification." },
-  { icon: Sliders, title: "HOST", desc: "Choose availability and pricing." },
+  { icon: Home, title: "LIST", desc: "Set up your charging spot and optional amenities." },
+  { icon: ShieldCheck, title: "VERIFY", desc: "Complete required identity and outlet verification." },
+  { icon: Sliders, title: "HOST", desc: "Choose availability and pricing on your schedule." },
   { icon: DollarSign, title: "EARN", desc: "Receive earnings from eligible charging sessions." },
 ];
 
@@ -56,90 +55,100 @@ export default function BecomeHost() {
   };
 
   return (
-    <div className="pt-24">
-      <SEO 
-        title="ChargePush Host — Your Power Can Keep Someone Moving"
-        description="Turn suitable charging access at your property into part of the ChargePush network. Control availability, set pricing, and earn from eligible charging sessions."
+    <div className="min-h-screen bg-[#FAFAFC] text-[#111318]">
+      <SEO
+        title="Become a ChargePush Partner — Earn From Your Space"
+        description="Turn suitable charging access at your property or business into part of the ChargePush network. Control availability, set pricing, and earn from eligible charging sessions."
       />
-      {/* Hero */}
-      <section className="relative py-20 gradient-hero overflow-hidden">
-        <div className="absolute top-10 right-10 w-72 h-72 bg-primary/15 rounded-full blur-3xl animate-blob" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 text-primary text-sm font-bold mb-6">
-                <Zap className="w-4 h-4" /> Power Your Neighborhood
-              </div>
-              <h1 className="font-display font-black text-3xl md:text-5xl text-white leading-tight mb-6">
-                Your power can keep someone moving.
-              </h1>
-              <p className="text-lg text-white/70 max-w-lg mb-8 leading-relaxed font-medium">
-                Turn suitable charging access at your property into part of the ChargePush network. List suitable charging access, control when it is available, and earn from eligible charging sessions.
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <Button
-                  onClick={handleRegisterNow}
-                  className="px-8 py-4 rounded-xl gradient-primary text-white font-bold text-lg shadow-xl hover:opacity-90 transition-all flex items-center gap-2 btn-forward"
-                >
-                  Become a Host <ArrowRight className="w-5 h-5" />
-                </Button>
-                <Button
-                  onClick={scrollToHowItWorks}
-                  variant="outline"
-                  className="px-8 py-4 rounded-xl border-white/20 text-white font-semibold text-lg hover:bg-white/10 transition-all"
-                >
-                  See How It Works
-                </Button>
-              </div>
-            </div>
-            <div className="relative hidden lg:block">
-              <img src={hostImg} alt="ChargePush Host Spot" className="rounded-3xl shadow-2xl w-full animate-float object-cover" loading="lazy" width={1280} height={720} />
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* 4 Pillars */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12 reveal">
-            <h2 className="font-display font-black text-3xl md:text-4xl text-foreground mb-4">
-              Host Value Proposition
+      <PageHero
+        eyebrow="Become a Charging Partner"
+        title={
+          <>
+            Your space could power <span className="text-[#0878FF]">someone&apos;s journey.</span>
+          </>
+        }
+        subtitle="List suitable charging facilities and optional rider amenities on ChargePush. Control availability and earn from eligible charging sessions."
+        media={
+          <div className="relative rounded-[26px] overflow-hidden border border-[#E2E6ED] shadow-[0_28px_64px_-24px_rgba(17,19,24,0.22)]">
+            <img
+              src={partnerEditorial}
+              alt="Local charging partner standing beside a clean covered EV charging bay"
+              width={1200}
+              height={675}
+              loading="eager"
+              decoding="async"
+              className="w-full aspect-[16/10] object-cover"
+            />
+          </div>
+        }
+      >
+        <div className="flex flex-wrap gap-3.5">
+          <button
+            type="button"
+            onClick={handleRegisterNow}
+            className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0878FF] hover:bg-[#0666DC] active:scale-[0.98] text-white font-semibold text-[15px] shadow-[0_14px_32px_-10px_rgba(8,120,255,0.58)] transition-all"
+          >
+            Become a Partner
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </button>
+          <button
+            type="button"
+            onClick={scrollToHowItWorks}
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-[#EEF0F4] border border-[#D4DBE6] text-[#111318] font-semibold text-[14.5px] transition-colors"
+          >
+            See How It Works
+          </button>
+        </div>
+      </PageHero>
+
+      <section className="py-16 sm:py-20 bg-[#FAFAFC]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="text-center mb-12">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#0878FF] mb-2">
+              Why Partner With Us
+            </p>
+            <h2 className="font-display font-bold text-[28px] sm:text-[38px] text-[#111318] tracking-[-0.03em] mb-3">
+              Built around your schedule.
             </h2>
-            <p className="text-muted-foreground max-w-lg mx-auto font-medium">
-              Join a host community building essential neighborhood EV charging access.
+            <p className="text-[#555F70] max-w-lg mx-auto text-[15px]">
+              Join homeowners and local businesses building accessible neighborhood EV charging.
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {pillars.map((f, i) => (
-              <div key={i} className="reveal" style={{ transitionDelay: `${i * 0.1}s` }}>
-                <FeatureCard icon={f.icon} title={f.title} description={f.description} variant="gradient" />
-              </div>
+              <FeatureCard key={i} icon={f.icon} title={f.title} description={f.description} variant="default" />
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4-Step Onboarding */}
-      <section id="how-it-works" className="py-20 bg-soft-gray">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16 reveal">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block mb-2">Simple Process</span>
-            <h2 className="font-display font-black text-3xl md:text-4xl text-foreground mb-4">
+      <section id="how-it-works" className="scroll-mt-20 py-16 sm:py-20 bg-[#EEF0F4] border-y border-[#E0E5EC]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="text-center mb-12">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#0878FF] mb-2">
+              Simple Process
+            </p>
+            <h2 className="font-display font-bold text-[28px] sm:text-[38px] text-[#111318] tracking-[-0.03em]">
               How Hosting Works
             </h2>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {steps.map((step, i) => {
               const Icon = step.icon;
               return (
-                <div key={i} className="reveal bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col items-start relative group hover:border-primary/40 transition-colors" style={{ transitionDelay: `${i * 0.12}s` }}>
-                  <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center text-white mb-4 font-bold shadow-md">
-                    <Icon className="w-6 h-6" />
+                <div
+                  key={i}
+                  className="bg-white rounded-[22px] border border-[#E2E6ED] p-6 shadow-[0_12px_30px_-18px_rgba(17,19,24,0.12)] hover:border-[#C5D8F5] transition-colors"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-[#0878FF] text-white flex items-center justify-center mb-4">
+                    <Icon className="w-5 h-5" />
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-widest text-primary mb-1">Step {i + 1}</span>
-                  <h3 className="font-display font-bold text-xl text-foreground mb-2">{step.title}</h3>
-                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">{step.desc}</p>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0878FF] block mb-1">
+                    0{i + 1}
+                  </span>
+                  <h3 className="font-display font-bold text-[19px] text-[#111318] mb-1.5">{step.title}</h3>
+                  <p className="text-[13.5px] text-[#555F70] leading-relaxed">{step.desc}</p>
                 </div>
               );
             })}
@@ -147,63 +156,44 @@ export default function BecomeHost() {
         </div>
       </section>
 
-      {/* Earnings Preview */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12 reveal">
-            <h2 className="font-display font-black text-3xl md:text-4xl text-foreground mb-4">
+      <section className="py-16 sm:py-20 bg-[#FAFAFC]">
+        <div className="max-w-3xl mx-auto px-5 sm:px-8">
+          <div className="text-center mb-10">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#0878FF] mb-2">
+              Earnings Estimate
+            </p>
+            <h2 className="font-display font-bold text-[28px] sm:text-[36px] text-[#111318] tracking-[-0.03em] mb-2">
               Estimated Session Calculator
             </h2>
-            <p className="text-muted-foreground max-w-lg mx-auto font-medium">Estimate potential revenue based on your chosen hourly/session rate and charging volume.</p>
+            <p className="text-[#555F70] text-[14.5px]">
+              Estimate potential revenue based on your chosen hourly/session rate and charging volume.
+            </p>
           </div>
-          <div className="max-w-3xl mx-auto reveal">
+          <div className="rounded-[24px] bg-white border border-[#E2E6ED] p-4 sm:p-6 shadow-sm">
             <EarningsEstimator />
           </div>
         </div>
       </section>
 
-      {/* Registration CTA */}
-      <section className="py-20 bg-soft-gray">
-        <div className="container mx-auto px-4 max-w-2xl">
-          <div className="reveal bg-card rounded-3xl border border-border p-10 shadow-lg text-center space-y-6">
-            <div className="w-20 h-20 gradient-primary rounded-2xl flex items-center justify-center mx-auto shadow-lg">
-              <Home className="w-10 h-10 text-white" />
-            </div>
-
-            <div>
-              <h2 className="font-display font-black text-3xl md:text-4xl text-foreground mb-3">
-                Power Your Neighborhood
-              </h2>
-              <p className="text-muted-foreground max-w-md mx-auto leading-relaxed font-medium">
-                List suitable charging access, control when it is available, and earn from eligible charging sessions.
-              </p>
-            </div>
-
-            <Button
-              onClick={handleRegisterNow}
-              className="px-10 py-4 rounded-xl gradient-primary text-white font-bold text-lg shadow-xl hover:opacity-90 transition-all flex items-center gap-2 mx-auto btn-forward"
-            >
-              Become a Host <ArrowRight className="w-5 h-5" />
-            </Button>
+      <section className="py-16 bg-[#EEF0F4] border-t border-[#E0E5EC]">
+        <div className="max-w-3xl mx-auto px-5 sm:px-8">
+          <div className="text-center mb-10">
+            <h2 className="font-display font-bold text-[28px] sm:text-[34px] text-[#111318] tracking-[-0.03em]">
+              Partner FAQ
+            </h2>
           </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="py-20">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="text-center mb-12 reveal">
-            <h2 className="font-display font-black text-3xl md:text-4xl text-foreground mb-4">Host FAQ</h2>
-          </div>
-          <div className="reveal">
+          <div className="rounded-[24px] bg-white border border-[#E2E6ED] px-6 sm:px-8 py-2 shadow-sm">
             <FAQAccordion faqs={hostFaqs} />
           </div>
         </div>
       </section>
 
-      <CTABanner variant="dark" title="Your power can keep someone moving." subtitle="Join verified hosts offering charging access on The ChargePush Network." />
+      <CTABanner
+        variant="dark"
+        title="Your power can keep someone moving."
+        subtitle="Join verified hosts offering charging access on the ChargePush Network."
+      />
 
-      {/* Modals */}
       <HostRegistrationModal
         isOpen={showRegistrationModal}
         onClose={() => setShowRegistrationModal(false)}
@@ -215,4 +205,3 @@ export default function BecomeHost() {
     </div>
   );
 }
-

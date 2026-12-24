@@ -10,7 +10,7 @@ export default function Terms() {
         description="ChargePush Terms of Service. Rules and obligations for riders and hosts using the ChargePush EV charging access network."
         noindex={false}
       />
-      <main className="min-h-screen pt-28 pb-24">
+      <main className="min-h-screen pt-28 pb-24 bg-[#FAFAFC] text-[#111318]">
         <div className="page-shell">
           <div className="max-w-3xl mx-auto">
             {/* Header */}

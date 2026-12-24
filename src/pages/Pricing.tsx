@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { CheckCircle, Sparkles } from "lucide-react";
+import { CheckCircle, Sparkles, ArrowRight } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import PageHero from "@/components/landing/PageHero";
 import FAQAccordion from "@/components/FAQAccordion";
 import CTABanner from "@/components/CTABanner";
 import { cn } from "@/lib/utils";
@@ -50,57 +51,60 @@ export default function Pricing() {
   useScrollReveal();
 
   return (
-    <div className="pt-24 bg-[#F4F6F9] min-h-screen">
-      <SEO 
+    <div className="min-h-screen bg-[#FAFAFC] text-[#111318]">
+      <SEO
         title="ChargePush Pricing — Transparent & Affordable EV Charging"
         description="Pay-per-use EV charging access starting at affordable rates. No subscriptions, no hidden fees. Understand our fair pricing model for both riders and hosts."
       />
-      {/* Hero */}
-      <section className="py-20 gradient-hero relative overflow-hidden">
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-        <div className="container mx-auto px-4 relative z-10 text-center">
-          <h1 className="font-display font-bold text-3xl md:text-5xl text-white mb-4">
-            Simple, Transparent Pricing
-          </h1>
-          <p className="text-lg text-white/70 max-w-xl mx-auto font-medium">
-            Pay only for what you use. No subscriptions, no hidden fees. Find power, charge, and keep moving.
-          </p>
-        </div>
-      </section>
 
-      {/* Pricing Cards */}
-      <section className="py-20 -mt-12">
-        <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+      <PageHero
+        eyebrow="Pricing"
+        title={
+          <>
+            Simple, <span className="text-[#0878FF]">transparent</span> pricing.
+          </>
+        }
+        subtitle="Pay only for what you use. No subscriptions, no hidden fees. Find power, charge, and keep moving."
+        align="center"
+      />
+
+      <section className="py-16 sm:py-20 bg-[#FAFAFC]">
+        <div className="max-w-[1160px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="grid md:grid-cols-3 gap-6 items-stretch">
             {plans.map((plan, i) => (
               <div
                 key={i}
                 className={cn(
-                  "reveal relative rounded-3xl p-8 transition-all hover:-translate-y-2 duration-500 flex flex-col justify-between",
+                  "relative rounded-[24px] p-7 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between border",
                   plan.highlighted
-                    ? "bg-gradient-to-b from-white via-blue-50/50 to-indigo-50/30 border-2 border-primary shadow-2xl scale-105 z-10"
-                    : "bg-gradient-to-b from-white to-slate-50/80 border border-slate-200/90 shadow-lg"
+                    ? "bg-[#111318] text-white border-[#232732] shadow-[0_28px_60px_-22px_rgba(17,19,24,0.45)]"
+                    : "bg-white text-[#111318] border-[#E2E6ED] shadow-[0_14px_34px_-18px_rgba(17,19,24,0.12)]"
                 )}
-                style={{ transitionDelay: `${i * 0.1}s` }}
               >
                 {plan.highlighted && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full gradient-primary text-white text-xs font-extrabold flex items-center gap-1 shadow-md">
-                    <Sparkles className="w-3.5 h-3.5" /> Recommended
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0878FF] text-white text-[11px] font-bold w-fit mb-4">
+                    <Sparkles className="w-3 h-3" /> Recommended
                   </div>
                 )}
                 <div>
-                  <div className="text-center mb-6">
-                    <h3 className="font-display font-bold text-xl text-foreground mb-1">{plan.name}</h3>
-                    <p className="text-xs text-muted-foreground font-medium">{plan.desc}</p>
-                    <div className="mt-4 bg-slate-100/70 p-3 rounded-2xl border border-slate-200/60 shadow-inner-xs">
-                      <span className="font-display font-black text-4xl text-foreground tracking-tight">{plan.price}</span>
-                      <span className="text-muted-foreground text-xs font-semibold">{plan.unit}</span>
-                    </div>
+                  <h3 className={cn("font-display font-bold text-[22px] tracking-tight mb-1", plan.highlighted ? "text-white" : "text-[#111318]")}>
+                    {plan.name}
+                  </h3>
+                  <p className={cn("text-[13px] mb-5", plan.highlighted ? "text-[#9CA6B8]" : "text-[#646E80]")}>
+                    {plan.desc}
+                  </p>
+                  <div className={cn("p-4 rounded-2xl border mb-6", plan.highlighted ? "bg-white/5 border-white/10" : "bg-[#F4F6FA] border-[#E2E6ED]")}>
+                    <span className={cn("font-display font-bold text-[34px] tracking-tight", plan.highlighted ? "text-white" : "text-[#111318]")}>
+                      {plan.price}
+                    </span>
+                    <span className={cn("text-[12px] font-medium block mt-0.5", plan.highlighted ? "text-[#9CA6B8]" : "text-[#646E80]")}>
+                      {plan.unit}
+                    </span>
                   </div>
-                  <ul className="space-y-3 mb-8">
+                  <ul className="space-y-3 mb-7">
                     {plan.features.map((f, fi) => (
-                      <li key={fi} className="flex items-center gap-2 text-sm text-slate-700 font-medium">
-                        <CheckCircle className={cn("w-4 h-4 flex-shrink-0", plan.highlighted ? "text-primary" : "text-emerald-600")} />
+                      <li key={fi} className={cn("flex items-center gap-2.5 text-[13.5px] font-medium", plan.highlighted ? "text-[#DFE4EE]" : "text-[#3A4150]")}>
+                        <CheckCircle className="w-4 h-4 flex-shrink-0 text-[#0878FF]" />
                         {f}
                       </li>
                     ))}
@@ -109,13 +113,14 @@ export default function Pricing() {
                 <Link
                   to={plan.href}
                   className={cn(
-                    "block w-full py-3.5 rounded-xl font-bold text-sm text-center transition-all btn-forward shadow-md",
+                    "inline-flex items-center justify-center gap-2 w-full py-3 rounded-full font-semibold text-[14px] transition-all",
                     plan.highlighted
-                      ? "gradient-primary text-white shadow-primary/30 hover:opacity-90"
-                      : "bg-white border border-slate-200 text-foreground hover:bg-slate-50"
+                      ? "bg-[#0878FF] hover:bg-[#0666DC] text-white shadow-[0_12px_28px_-8px_rgba(8,120,255,0.55)]"
+                      : "bg-[#EEF0F4] hover:bg-[#E2E6EE] text-[#111318]"
                   )}
                 >
                   {plan.cta}
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             ))}
@@ -123,51 +128,44 @@ export default function Pricing() {
         </div>
       </section>
 
-      {/* Breakdown */}
-      <section className="py-20 bg-[#EAF0F6] border-t border-slate-200/80">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="text-center mb-12 reveal">
-            <h2 className="font-display font-bold text-3xl md:text-4xl text-foreground mb-4">
-              Transparent Fee Breakdown
+      <section className="py-16 bg-[#EEF0F4] border-y border-[#E0E5EC]">
+        <div className="max-w-4xl mx-auto px-5 sm:px-8">
+          <div className="text-center mb-10">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#0878FF] mb-2">
+              Example Breakdown
+            </p>
+            <h2 className="font-display font-bold text-[28px] sm:text-[36px] text-[#111318] tracking-[-0.03em]">
+              Transparent Fee Split
             </h2>
           </div>
-          <div className="grid md:grid-cols-3 gap-6 reveal">
-            <div className="p-6 rounded-2xl bg-white border border-slate-200/90 text-center shadow-md">
-              <div className="text-sm font-medium text-muted-foreground mb-2">Rider Session</div>
-              <div className="font-display font-black text-2xl text-primary mb-1">₹10</div>
-              <div className="text-xs text-muted-foreground">example charge session</div>
+          <div className="grid md:grid-cols-3 gap-5">
+            <div className="p-6 rounded-[22px] bg-white border border-[#E2E6ED] text-center shadow-sm">
+              <div className="text-[12.5px] font-medium text-[#646E80] mb-1.5">Rider Session</div>
+              <div className="font-display font-bold text-[30px] text-[#0878FF] mb-1">₹10</div>
+              <div className="text-[12px] text-[#646E80]">example charge session</div>
             </div>
-            <div className="p-6 rounded-2xl bg-white border border-slate-200/90 text-center shadow-md">
-              <div className="text-sm font-medium text-muted-foreground mb-2">Host Net Payout</div>
-              <div className="font-display font-black text-2xl text-emerald-600 mb-1">₹8.50</div>
-              <div className="text-xs text-muted-foreground">85% of total payment</div>
+            <div className="p-6 rounded-[22px] bg-white border border-[#E2E6ED] text-center shadow-sm">
+              <div className="text-[12.5px] font-medium text-[#646E80] mb-1.5">Host Net Payout</div>
+              <div className="font-display font-bold text-[30px] text-[#111318] mb-1">₹8.50</div>
+              <div className="text-[12px] text-[#646E80]">85% of total payment</div>
             </div>
-            <div className="p-6 rounded-2xl bg-card border border-border text-center">
-              <div className="text-sm font-medium text-muted-foreground mb-2">Platform Fee</div>
-              <div className="font-display font-bold text-2xl text-foreground mb-1">₹1.50</div>
-              <div className="text-xs text-muted-foreground">15% platform fee</div>
+            <div className="p-6 rounded-[22px] bg-white border border-[#E2E6ED] text-center shadow-sm">
+              <div className="text-[12.5px] font-medium text-[#646E80] mb-1.5">Platform Fee</div>
+              <div className="font-display font-bold text-[30px] text-[#111318] mb-1">₹1.50</div>
+              <div className="text-[12px] text-[#646E80]">15% platform fee</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Trust */}
-      <section className="py-20">
-        <div className="container mx-auto px-4 max-w-3xl text-center reveal">
-          <h2 className="font-display font-bold text-3xl md:text-4xl text-foreground mb-4">Fair for Everyone</h2>
-          <p className="text-muted-foreground leading-relaxed mb-8">
-            Our pricing model is designed to be affordable for riders and profitable for hosts. Riders save compared to commercial charging stations, and hosts earn meaningful income with minimal effort. We keep our commission low to ensure maximum value for both sides of the marketplace.
-          </p>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="py-20 bg-soft-gray">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="text-center mb-12 reveal">
-            <h2 className="font-display font-bold text-3xl md:text-4xl text-foreground mb-4">Pricing FAQ</h2>
+      <section className="py-16 sm:py-20 bg-[#FAFAFC]">
+        <div className="max-w-3xl mx-auto px-5 sm:px-8">
+          <div className="text-center mb-10">
+            <h2 className="font-display font-bold text-[28px] sm:text-[34px] text-[#111318] tracking-[-0.03em]">
+              Pricing FAQ
+            </h2>
           </div>
-          <div className="reveal">
+          <div className="rounded-[24px] bg-white border border-[#E2E6ED] px-6 sm:px-8 py-2 shadow-sm">
             <FAQAccordion faqs={pricingFaqs} />
           </div>
         </div>

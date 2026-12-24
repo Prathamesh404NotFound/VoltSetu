@@ -154,14 +154,14 @@ export default function EmergencyRescue() {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a] text-neutral-100">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111318] text-neutral-100">
         <Loader2 className="h-8 w-8 animate-spin text-[#DC2626]" />
       </div>
     );
   }
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0a0a0a] text-neutral-100">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#111318] text-neutral-100">
       <SEO
         title="ChargePush Rescue — Emergency EV Charging Access"
         description="Find urgent EV charging access when your battery is low. Locate nearby hosts and charging points to keep moving."
@@ -169,7 +169,7 @@ export default function EmergencyRescue() {
       />
       <div className="relative min-h-full">
         {/* Header */}
-          <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[#991B1B]/60 bg-[#0a0a0a]/90 px-4 py-3 backdrop-blur">
+          <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[#991B1B]/60 bg-[#111318]/95 px-4 py-3 backdrop-blur">
             <div className="flex items-center gap-2">
               <BatteryWarning className="h-6 w-6 text-[#DC2626]" />
               <span className="font-display text-lg font-bold tracking-tight">CHARGEPUSH RESCUE</span>

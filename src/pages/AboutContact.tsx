@@ -11,7 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import ResponsiveContainer from "@/components/ui/responsive-container";
-import aboutImg from "@/assets/about-community.jpg";
+import aboutEditorial from "@/assets/landing/about-editorial.webp";
+import PageHero from "@/components/landing/PageHero";
 import CTABanner from "@/components/CTABanner";
 import SEO from "@/components/SEO";
 import { database } from "@/lib/firebase-services";
@@ -107,32 +108,35 @@ export default function AboutContact() {
   };
 
   return (
-    <div className="pt-24">
+    <div className="min-h-screen bg-[#FAFAFC] text-[#111318]">
       <SEO
         title="About & Contact ChargePush — Keep Moving"
-        description="Learn how ChargePush is building a distributed EV charging access network across India, and get in touch with our team via phone, WhatsApp, email or contact form."
+        description="Learn how ChargePush is building a distributed EV charging access network across India, and get in touch with our team."
       />
 
-      {/* ── About: Hero ── */}
-      <section className="py-20 gradient-hero relative overflow-hidden">
-        <div className="absolute top-20 right-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl animate-blob" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h1 className="font-display font-bold text-3xl md:text-5xl text-white leading-tight mb-6">
-                Powering Electric Mobility,{" "}
-                <span className="text-gradient">One Neighborhood at a Time</span>
-              </h1>
-              <p className="text-lg text-white/70 leading-relaxed">
-                ChargePush was born from a simple observation: EV riders struggle to find nearby charging access, while homeowners and local businesses have unused electricity outlets. We connect them so everyone can keep moving.
-              </p>
-            </div>
-            <div className="hidden lg:block">
-              <img src={aboutImg} alt="Community of EV riders" className="rounded-3xl shadow-2xl animate-float" loading="lazy" width={1280} height={720} />
-            </div>
+      <PageHero
+        eyebrow="About & Contact"
+        title={
+          <>
+            Powering electric mobility,{" "}
+            <span className="text-[#0878FF]">one neighborhood at a time.</span>
+          </>
+        }
+        subtitle="ChargePush connects EV riders with accessible charging opportunities while helping homeowners and local businesses earn from their available space."
+        media={
+          <div className="relative rounded-[26px] overflow-hidden border border-[#E2E6ED] shadow-[0_28px_64px_-24px_rgba(17,19,24,0.22)]">
+            <img
+              src={aboutEditorial}
+              alt="EV rider accessing clean home charging with ChargePush"
+              width={1200}
+              height={675}
+              loading="eager"
+              decoding="async"
+              className="w-full aspect-[16/10] object-cover"
+            />
           </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* ── About: Story ── */}
       <section className="py-20">

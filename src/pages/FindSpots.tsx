@@ -329,12 +329,12 @@ export default function FindSpots() {
   ), [viewMode, suggestedStopId, isSpotOpen]);
 
   return (
-    <div className="pt-24 bg-[#F4F6F9] min-h-screen">
+    <div className="min-h-screen bg-[#FAFAFC]">
       <SEO
         title={
           selectedSpot
             ? `${selectedSpot.name} — ChargePush EV Charging Access`
-            : "Find a Charge Near You | ChargePush"
+            : "Find EV Chargers Near You | ChargePush"
         }
         description={
           selectedSpot
@@ -343,47 +343,43 @@ export default function FindSpots() {
         }
       />
 
-      <section className="relative py-16 gradient-hero overflow-hidden border-b border-slate-800">
-        <div className="absolute inset-0 opacity-20">
-          <img
-            src={spotsMapImg}
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-            decoding="async"
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-8">
-            <h1 className="font-display font-black text-3xl md:text-5xl text-white mb-4">
-              Find a charge nearby.
+      <section className="relative pt-24 sm:pt-28 pb-10 sm:pb-12 cp-hero-canvas overflow-hidden border-b border-[#E2E6ED]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
+          <div className="text-center mb-7">
+            <div className="flex items-center justify-center gap-3 mb-3">
+              <span className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#0878FF]">
+                Find Chargers
+              </span>
+              <span className="w-10 h-px bg-[#0878FF]/45" aria-hidden="true" />
+            </div>
+            <h1 className="font-display font-bold text-[34px] sm:text-[46px] lg:text-[52px] text-[#111318] tracking-[-0.035em] leading-[1.04] mb-3">
+              Find a charge <span className="text-[#0878FF]">nearby.</span>
             </h1>
-            <p className="text-white/80 max-w-lg mx-auto font-medium text-base">
-              Discover charging access around you, compare your options and keep moving.
+            <p className="text-[#4C5566] max-w-xl mx-auto text-[15.5px] sm:text-[16.5px]">
+              Discover charging access around you, compare your options, and keep moving.
             </p>
           </div>
 
           <div className="max-w-3xl mx-auto space-y-3">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <div className="relative flex-1 w-full">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#646E80]" />
                 <input
                   type="text"
                   placeholder="Search area, landmark or destination..."
                   value={searchInputValue}
                   onChange={handleSearchChange}
-                  className="w-full pl-12 pr-4 py-4 rounded-2xl bg-white text-foreground shadow-2xl text-sm focus:outline-none focus:ring-2 focus:ring-primary border-0 font-medium"
+                  className="w-full pl-12 pr-4 py-3.5 rounded-full bg-white text-[#111318] shadow-[0_12px_30px_-14px_rgba(17,19,24,0.16)] border border-[#DCE2EB] text-sm focus:outline-none focus:ring-2 focus:ring-[#0878FF]/30 focus:border-[#0878FF] font-medium"
                 />
               </div>
-              <CitySelector variant="hero" className="shrink-0 h-[52px]" />
+              <CitySelector variant="hero" className="shrink-0 h-[50px]" />
             </div>
 
             {/* Location UX Status Banner */}
-            <div className="flex items-center justify-center gap-2 text-xs font-medium text-white/90 bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10 w-fit mx-auto">
+            <div className="flex items-center justify-center gap-2 text-xs font-medium text-[#3A4150] bg-white/[0.88] px-4 py-1.5 rounded-full border border-[#DCE2EB] w-fit mx-auto shadow-xs">
               {locationLoading ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0878FF]" />
                   <span>Detecting your location…</span>
                 </>
               ) : userLocation ? (
@@ -403,7 +399,7 @@ export default function FindSpots() {
       </section>
 
       {/* Sunken Filter Control Bar */}
-      <section className="py-6 bg-[#EAF0F6] border-b border-slate-200/80">
+      <section className="py-6 bg-[#EEF0F4] border-b border-[#E0E5EC]">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 bg-white/80 p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
             {/* Quick Filters */}

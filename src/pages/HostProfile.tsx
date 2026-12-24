@@ -127,9 +127,9 @@ function HostProfileInner() {
         />
       )}
       {/* Profile header */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-        <div className="gradient-primary h-24 relative">
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+      <div className="overflow-hidden rounded-[24px] border border-[#E2E6ED] bg-white shadow-[0_14px_34px_-18px_rgba(17,19,24,0.12)]">
+        <div className="bg-[#111318] h-24 relative">
+          <div className="absolute inset-0 bg-[radial-gradient(60%_100%_at_90%_20%,rgba(8,120,255,0.35),transparent_70%)]" />
         </div>
         <div className="relative px-6 pb-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">

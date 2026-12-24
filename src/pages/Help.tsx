@@ -79,7 +79,7 @@ export default function Help() {
         description="Frequently asked questions, safety guidelines, and support for ChargePush riders and hosts. Find answers about booking, verification, and more."
         noindex={false}
       />
-      <main className="min-h-screen pt-28 pb-24">
+      <main className="min-h-screen pt-28 pb-24 bg-[#FAFAFC] text-[#111318]">
         <div className="page-shell">
           <div className="max-w-3xl mx-auto">
             {/* Header */}
