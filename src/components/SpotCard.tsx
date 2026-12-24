@@ -1,5 +1,10 @@
 import { useState, useEffect, useMemo, type ReactNode } from "react";
-import { Star, MapPin, Clock, BadgeCheck, Phone, Zap, Heart, Pause, Home, Navigation } from "lucide-react";
+import { Star, MapPin, Clock, BadgeCheck, Zap, Heart, Pause, Navigation, ArrowRight, Wifi } from "lucide-react";
+import cardChargingStation from "@/assets/landing/card-charging-station.webp";
+import cardLocalBusiness from "@/assets/landing/card-local-business.webp";
+import partnerEditorial from "@/assets/landing/partner-editorial.webp";
+import aboutEditorial from "@/assets/landing/about-editorial.webp";
+import cardStandardPlug from "@/assets/landing/card-standard-plug.webp";
 import FacilitiesChips from "@/components/FacilitiesChips";
 import { cn } from "@/lib/utils";
 import { isFavorite, toggleFavorite } from "@/lib/favoritesService";
@@ -57,6 +62,22 @@ interface SpotCardProps {
 
 const MAX_VISIBLE_BADGES = 2;
 
+const FALLBACK_PARTNER_IMAGES = [partnerEditorial, cardLocalBusiness, cardStandardPlug, aboutEditorial];
+const FALLBACK_NETWORK_IMAGES = [cardChargingStation, aboutEditorial, cardLocalBusiness, partnerEditorial];
+
+function pickFallbackImage(seed: string, isNetworkStation?: boolean): string {
+  const pool = isNetworkStation ? FALLBACK_NETWORK_IMAGES : FALLBACK_PARTNER_IMAGES;
+  let hash = 5381;
+  for (let i = 0; i < seed.length; i++) {
+    hash = ((hash << 5) + hash + seed.charCodeAt(i)) >>> 0;
+  }
+  // Extra avalanche mixing so similar Firebase push IDs / names spread evenly
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x45d9f3b) >>> 0;
+  hash = (hash ^ (hash >>> 16)) >>> 0;
+  return pool[hash % pool.length];
+}
+
 function BadgeCluster({ badges }: { badges: Array<{ key: string; node: ReactNode }> }) {
   if (badges.length === 0) return null;
 
@@ -64,12 +85,12 @@ function BadgeCluster({ badges }: { badges: Array<{ key: string; node: ReactNode
   const overflow = badges.length - MAX_VISIBLE_BADGES;
 
   return (
-    <div className="flex flex-wrap items-start gap-1.5 max-w-[calc(100%-2.5rem)]">
+    <div className="flex flex-wrap items-start gap-1.5 max-w-[190px]">
       {visible.map((badge) => (
         <div key={badge.key}>{badge.node}</div>
       ))}
       {overflow > 0 && (
-        <span className="px-2 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-xs font-medium shadow-sm">
+        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#111318]/75 backdrop-blur-md text-white text-[11px] font-semibold shadow-sm">
           +{overflow}
         </span>
       )}
@@ -77,29 +98,8 @@ function BadgeCluster({ badges }: { badges: Array<{ key: string; node: ReactNode
   );
 }
 
-function ImagePlaceholder() {
-  return (
-    <div className="relative w-full h-full bg-[#EEF0F4] flex flex-col items-center justify-center overflow-hidden">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 28% 22%, rgba(8, 120, 255, 0.14), transparent 58%), radial-gradient(circle at 80% 85%, rgba(66, 207, 255, 0.14), transparent 55%)",
-        }}
-        aria-hidden="true"
-      />
-      <div className="relative z-10 w-11 h-11 rounded-2xl bg-[#111318] flex items-center justify-center mb-2.5 shadow-[0_10px_22px_-10px_rgba(17,19,24,0.45)]">
-        <Zap className="w-5 h-5 text-[#42CFFF]" />
-      </div>
-      <span className="relative z-10 font-display text-[#111318]/80 font-bold text-[12px] tracking-[0.14em] uppercase">
-        ChargePush
-      </span>
-    </div>
-  );
-}
-
 const overlayBadgeClass =
-  "inline-flex items-center gap-1 px-2 py-1 rounded-full backdrop-blur-md text-white text-xs font-medium shadow-sm";
+  "inline-flex items-center gap-1 px-2.5 py-1 rounded-full backdrop-blur-md text-white text-[11px] font-semibold shadow-sm";
 
 export default function SpotCard({
   id, name, host, hostId, hostPhone, distance, pricePerHour, rating, reviews,
@@ -192,7 +192,7 @@ export default function SpotCard({
       badges.push({
         key: "verified",
         node: (
-          <span className={cn(overlayBadgeClass, "bg-ev-green/90")}>
+          <span className={cn(overlayBadgeClass, "bg-[#16A34A]/[0.92]")}>
             <BadgeCheck className="w-3 h-3" /> Verified
           </span>
         ),
@@ -237,7 +237,7 @@ export default function SpotCard({
           <span
             className={cn(
               overlayBadgeClass,
-              isOpen ? "bg-ev-green/90" : "bg-destructive/90"
+              isOpen ? "bg-[#16A34A]/[0.92]" : "bg-[#EF4444]/[0.92]"
             )}
           >
             {isOpen ? "Open" : "Closed"}
@@ -250,7 +250,7 @@ export default function SpotCard({
       badges.push({
         key: "new",
         node: (
-          <span className={cn(overlayBadgeClass, "bg-primary/90")}>
+          <span className={cn(overlayBadgeClass, "bg-[#0878FF]/[0.92]")}>
             New
           </span>
         ),
@@ -316,47 +316,39 @@ export default function SpotCard({
     window.setTimeout(() => setPopping(false), 180);
   };
 
-  const getWhatsAppLink = () => {
-    if (!hostPhone) return "#";
-    const num = hostPhone.replace(/\D/g, "");
-    return `https://wa.me/${num}`;
-  };
-
-  const getPhoneLink = () => {
-    if (!hostPhone) return "#";
-    const num = hostPhone.replace(/\D/g, "");
-    return `tel:+${num}`;
-  };
+  const fallbackSrc = useMemo(
+    () => pickFallbackImage(id || name || "chargepush", isNetworkStation),
+    [id, name, isNetworkStation]
+  );
+  const displayImage = showImage ? image! : fallbackSrc;
 
   return (
     <div
       onClick={handleCardPress}
       onPointerDown={handleCardPress}
       className={cn(
-        "group relative bg-white rounded-[22px] border border-[#E2E6ED] overflow-hidden shadow-[0_12px_32px_-18px_rgba(17,19,24,0.12)] hover:shadow-[0_22px_48px_-18px_rgba(17,19,24,0.18)] hover:border-[#C5D8F5] transition-all duration-300 hover:-translate-y-1 flex flex-col h-full",
-        isPaused && "opacity-70 hover:translate-y-0",
-        isFeatured && "ring-2 ring-[#0878FF]/30 border-[#0878FF]/35",
-        popping && "scale-[1.02] -translate-y-1 shadow-xl duration-150 z-10"
+        "group relative bg-white rounded-[24px] border border-[#E2E6ED] overflow-hidden shadow-[0_14px_38px_-20px_rgba(17,19,24,0.14)] hover:shadow-[0_24px_54px_-18px_rgba(8,120,255,0.22)] hover:border-[#0878FF]/65 transition-all duration-300 hover:-translate-y-1 flex flex-col h-full",
+        isPaused && "opacity-75 hover:translate-y-0",
+        isFeatured && "ring-2 ring-[#0878FF]/65 border-[#0878FF]/55",
+        popping && "scale-[1.015] -translate-y-1 duration-150 z-10"
       )}
       style={{ transformOrigin: "center center" }}
     >
-      {/* Image */}
-      <div className="relative h-44 overflow-hidden flex-shrink-0">
-        {showImage ? (
-          <img
-            src={image}
-            alt={name}
-            className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-            loading="lazy"
-            onError={() => setImgError(true)}
-          />
-        ) : (
-          <ImagePlaceholder />
-        )}
+      {/* Photo Stage with overlaid pills */}
+      <div className="relative h-48 overflow-hidden flex-shrink-0 rounded-b-[18px] bg-[#EEF0F4]">
+        <img
+          src={displayImage}
+          alt={name}
+          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          loading="lazy"
+          onError={() => {
+            if (showImage) setImgError(true);
+          }}
+        />
 
-        {/* Gradient for badge legibility */}
+        {/* Subtle legibility scrims (top + bottom edges only) */}
         <div
-          className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent pointer-events-none"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/55"
           aria-hidden="true"
         />
 
@@ -387,222 +379,234 @@ export default function SpotCard({
               setSaved(result === "saved");
               toast({ title: result === "saved" ? "Spot saved" : "Spot removed" });
             }}
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white shadow-sm hover:bg-black/65 transition-colors"
+            className="flex items-center justify-center w-9 h-9 rounded-full bg-[#111318]/55 backdrop-blur-md text-white border border-white/15 shadow-sm hover:bg-[#111318]/75 transition-colors"
           >
             <Heart
-              className={cn("w-4 h-4", saved && "fill-red-400 text-red-400")}
+              className={cn("w-4 h-4", saved && "fill-rose-400 text-rose-400")}
             />
           </button>
+        </div>
+
+        {/* Bottom-left & bottom-right overlaid source + status pills */}
+        <div className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between gap-2">
+          {isNetworkStation ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111318]/[0.88] backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-[0.06em] shadow-sm">
+              <Zap className="w-3 h-3 text-[#42CFFF] fill-[#42CFFF]" /> Network Station
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.95] backdrop-blur-md text-[#111318] text-[10px] font-bold uppercase tracking-[0.06em] shadow-sm">
+              <Zap className="w-3 h-3 text-[#0878FF] fill-[#0878FF]" /> ChargePush Partner
+            </span>
+          )}
+
+          {isOpen === false ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EF4444]/[0.90] backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-[0.06em] shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-white/90" /> Unavailable
+            </span>
+          ) : isPaused ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#475569]/[0.90] backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-[0.06em] shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-white/80" /> Paused
+            </span>
+          ) : availability?.isOccupied || liveStatus?.available === false ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#D97706]/[0.92] backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-[0.06em] shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> Occupied
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#16A34A]/[0.88] backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-[0.06em] shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#A7F3D0]" /> Ready
+            </span>
+          )}
         </div>
       </div>
 
       {/* Content */}
-      <div className="p-5 flex flex-col flex-1">
-        {/* Source label + status badge header */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          {isNetworkStation ? (
-            <span className="px-2.5 py-0.5 rounded-full bg-[#111318] text-white text-[10.5px] font-bold uppercase tracking-[0.06em] flex items-center gap-1">
-              <Zap className="w-3 h-3 text-[#42CFFF]" /> Network Station
-            </span>
-          ) : (
-            <span className="px-2.5 py-0.5 rounded-full bg-[#0878FF]/10 text-[#0878FF] text-[10.5px] font-bold uppercase tracking-[0.06em] flex items-center gap-1">
-              <Home className="w-3 h-3 text-[#0878FF]" /> ChargePush Partner
-            </span>
-          )}
-
-          {/* 4-tier status indicator */}
-          {isOpen === false ? (
-            <span className="px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 text-[10.5px] font-bold flex items-center gap-1">
-              UNAVAILABLE
-            </span>
-          ) : isPaused ? (
-            <span className="px-2 py-0.5 rounded-full bg-[#EEF0F4] text-[#5B6475] text-[10.5px] font-bold flex items-center gap-1">
-              PAUSED
-            </span>
-          ) : availability?.isOccupied || liveStatus?.available === false ? (
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 text-[10.5px] font-bold flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" /> OCCUPIED
-            </span>
-          ) : (
-            <span className="px-2 py-0.5 rounded-full bg-[#16A34A]/10 text-[#15803D] text-[10.5px] font-bold flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" /> READY
-            </span>
-          )}
-        </div>
-
+      <div className="p-4 sm:p-5 flex flex-col flex-1">
         {amenities && amenities.length > 0 && (
-          <div className="mb-3">
+          <div className="mb-2.5">
             <FacilitiesChips amenities={amenities.slice(0, 4)} />
           </div>
         )}
-        <h3 className="font-display font-bold text-[18px] text-[#111318] group-hover:text-[#0878FF] transition-colors leading-snug tracking-tight mb-3">
+
+        <h3 className="font-display font-bold text-[17.5px] sm:text-[18.5px] text-[#111318] group-hover:text-[#0878FF] transition-colors leading-snug tracking-[-0.015em] mb-3 line-clamp-2">
           {name}
         </h3>
 
-        {/* Host trust + price emphasis */}
-        <div className="mb-3.5 bg-[#F4F6FA] p-3.5 rounded-2xl border border-[#E6EAF1]">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1.5">
+        {/* Host trust + pricing panel */}
+        <div className="mb-3 bg-[#F4F6FA] px-3.5 py-3 rounded-[16px] border border-[#E6EAF1]">
+          <div className="flex items-center gap-1.5 text-[12px] text-[#555F70] mb-1">
             {hostId ? (
               <a
                 href={`/host/${encodeURIComponent(hostId)}`}
                 onClick={(e) => e.stopPropagation()}
-                className="font-medium text-foreground/80 hover:text-primary transition-colors underline-offset-2 hover:underline"
+                className="font-semibold text-[#111318]/80 hover:text-[#0878FF] transition-colors underline-offset-2 hover:underline"
               >
                 {hostFirstName}
               </a>
             ) : (
-              <span className="font-medium text-foreground/80">{hostFirstName}</span>
+              <span className="font-semibold text-[#111318]/80">{hostFirstName}</span>
             )}
             {isVerified && (
-              <BadgeCheck className="w-3.5 h-3.5 text-ev-green shrink-0" aria-label="Verified host" />
+              <BadgeCheck className="w-3.5 h-3.5 text-[#0878FF] shrink-0" aria-label="Verified host" />
             )}
           </div>
-          <div className="flex items-baseline gap-1">
+
+          <div className="flex items-center justify-between gap-2">
             {isNetworkStation && (!pricePerHour || pricePerHour === 0) ? (
               <>
-                <span className="text-lg font-black text-cyan-600 dark:text-cyan-400 tracking-tight">
+                <span className="font-display text-[18px] font-bold text-[#0878FF] tracking-tight">
                   Pay at Station
                 </span>
-                <span className="ml-auto text-[10px] uppercase font-bold tracking-wider text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/50 px-2 py-0.5 rounded-md border border-cyan-200 dark:border-cyan-800">
+                <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-[0.06em] text-[#0878FF] bg-[#EBF4FF] px-2.5 py-1 rounded-full border border-[#CFE3FF] shrink-0">
                   Network Rates
                 </span>
               </>
             ) : !pricePerHour || pricePerHour === 0 ? (
               <>
-                <span className="text-lg font-black text-emerald-600 dark:text-emerald-400 tracking-tight">
+                <span className="font-display text-[18px] font-bold text-[#16A34A] tracking-tight">
                   Free Charging
                 </span>
-                <span className="ml-auto text-[10px] uppercase font-bold tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800">
+                <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-[0.06em] text-[#15803D] bg-[#ECFDF5] px-2.5 py-1 rounded-full border border-[#BBF7D0] shrink-0">
                   No Charge
                 </span>
               </>
             ) : (
               <>
-                <span className="text-2xl font-black text-foreground tracking-tight">
-                  ₹{pricePerHour}
-                </span>
-                <span className="text-xs font-semibold text-muted-foreground">/hr</span>
-                <span className="ml-auto text-[10px] uppercase font-bold tracking-wider text-muted-foreground bg-background px-2 py-0.5 rounded-md border border-border">
-                  {isNetworkStation ? "Network Rates" : "Pay at spot"}
+                <div className="flex items-baseline gap-1">
+                  <span className="font-display text-[26px] font-bold text-[#111318] tracking-[-0.02em] leading-none">
+                    ₹{pricePerHour}
+                  </span>
+                  <span className="text-[12.5px] font-semibold text-[#646E80]">/hr</span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-[0.06em] text-[#111318] bg-white px-2.5 py-1 rounded-full border border-[#DCE2EB] shadow-[0_2px_6px_-2px_rgba(17,19,24,0.08)] shrink-0">
+                  <Wifi className="w-3 h-3 text-[#0878FF]" />
+                  {isNetworkStation ? "Network Rates" : "Pay at Spot"}
                 </span>
               </>
             )}
           </div>
+
           {showCostPerKm && (() => {
             const perKm = pricePerKmRs(pricePerHour);
             const session = sessionCostRs(pricePerHour);
             if (perKm === null) return null;
             return (
-              <p className="text-[11px] font-semibold text-ev-green mt-1">
+              <p className="text-[11px] font-semibold text-[#15803D] mt-1.5">
                 ₹{perKm.toFixed(2)}{t("spot.perKm")} · ₹{session.toFixed(2)}/10 {t("spot.minutes")}
               </p>
             );
           })()}
         </div>
 
-        <div className="grid grid-cols-2 gap-y-3 gap-x-2 text-xs font-medium text-[#555F70] mb-5 mt-auto bg-[#F4F6FA]/80 p-2.5 rounded-xl border border-[#E6EAF1]">
+        {/* Meta strip: distance, rating, hours */}
+        <div className="grid grid-cols-2 gap-y-2 gap-x-2 text-[12px] font-medium text-[#4C5566] mb-4 mt-auto bg-[#F4F6FA]/70 px-3.5 py-2.5 rounded-[14px] border border-[#E6EAF1]">
           {distance && (
             <span className="flex items-center gap-1.5" title="Distance">
-              <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
-              <span className="truncate font-semibold text-foreground">{distance}</span>
+              <MapPin className="w-3.5 h-3.5 text-[#0878FF] shrink-0" />
+              <span className="truncate font-semibold text-[#111318]">{distance}</span>
             </span>
           )}
 
           {displayRating.count > 0 ? (
             <span className="flex items-center gap-1.5" title="Rating">
-              <Star className="w-4 h-4 text-yellow-500 fill-yellow-500 shrink-0" />
-              <span>
-                {displayRating.avg.toFixed(1)} <span className="text-xs">({displayRating.count})</span>
+              <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+              <span className="text-[#111318] font-semibold">
+                {displayRating.avg.toFixed(1)} <span className="text-[#646E80] font-normal">({displayRating.count})</span>
               </span>
             </span>
           ) : rating && rating > 0 ? (
             <span className="flex items-center gap-1.5" title="Rating">
-              <Star className="w-4 h-4 text-yellow-500 fill-yellow-500 shrink-0" />
-              <span>
-                {rating.toFixed(1)} <span className="text-xs">({reviews}+)</span>
+              <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+              <span className="text-[#111318] font-semibold">
+                {rating.toFixed(1)} <span className="text-[#646E80] font-normal">({reviews}+)</span>
               </span>
             </span>
           ) : (
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground" title="Rating">
-              <Star className="w-4 h-4 text-muted-foreground/40 shrink-0" />
-              <span>No reviews yet</span>
+            <span className="flex items-center gap-1.5 text-[#646E80]" title="Rating">
+              <Star className="w-3.5 h-3.5 text-[#A0AAB8] shrink-0" />
+              <span className="truncate">No reviews yet</span>
             </span>
           )}
-          <span className="flex items-center gap-1.5 col-span-2 sm:col-span-1" title="Availability">
-            <Clock className="w-4 h-4 text-primary/70 shrink-0" />
-            <span className="truncate">
+
+          <span className="flex items-center gap-1.5 col-span-2" title="Availability">
+            <Clock className="w-3.5 h-3.5 text-[#0878FF] shrink-0" />
+            <span className="truncate text-[#4C5566]">
               {availableHours || "24/7"}
-              {isOpen !== undefined && (
-                <span
-                  className={cn(
-                    "ml-1.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
-                    isOpen ? "bg-ev-green/10 text-ev-green" : "bg-destructive/10 text-destructive"
-                  )}
-                >
-                  <span className={cn("w-1.5 h-1.5 rounded-full", isOpen ? "bg-ev-green" : "bg-destructive")} />
-                  {isOpen ? "Open" : "Closed"}
-                </span>
-              )}
             </span>
+            {isOpen !== undefined && (
+              <span
+                className={cn(
+                  "ml-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
+                  isOpen ? "bg-[#16A34A]/10 text-[#15803D]" : "bg-[#EF4444]/10 text-[#DC2626]"
+                )}
+              >
+                <span className={cn("w-1.5 h-1.5 rounded-full", isOpen ? "bg-[#16A34A]" : "bg-[#DC2626]")} />
+                {isOpen ? "Open" : "Closed"}
+              </span>
+            )}
           </span>
         </div>
 
-        <div className="flex gap-2 mt-auto">
+        {/* Action row (clean — no Call / WhatsApp buttons) */}
+        <div className="flex gap-2.5 mt-auto">
           {isNetworkStation && (googleMapsUrl || googleMapsLink) ? (
-            <a
-              href={googleMapsUrl || googleMapsLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-full font-semibold text-[13px] py-2.5 px-4 bg-[#111318] hover:bg-[#0878FF] text-white transition-colors"
-            >
-              <Navigation className="w-3.5 h-3.5 fill-current" /> Navigate on Maps
-            </a>
+            <>
+              <Button
+                onClick={handleBookNow}
+                disabled={isOpen === false}
+                aria-disabled={isOpen === false}
+                className={cn(
+                  "flex-1 h-11 rounded-full font-semibold text-[13.5px] bg-[#0878FF] hover:bg-[#0666DC] text-white border-0 shadow-[0_12px_24px_-10px_rgba(8,120,255,0.55)] transition-all gap-1.5",
+                  isOpen === false && "bg-[#92C2FD] hover:bg-[#92C2FD] disabled:opacity-100 shadow-none cursor-not-allowed"
+                )}
+              >
+                <span>{isOpen === false ? "Currently Closed" : "Book / Request"}</span>
+                {isOpen !== false && <ArrowRight className="w-3.5 h-3.5" />}
+              </Button>
+              <a
+                href={googleMapsUrl || googleMapsLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="flex-1 h-11 inline-flex items-center justify-center gap-1.5 rounded-full font-semibold text-[13px] px-4 bg-[#111318] hover:bg-[#0878FF] text-white transition-colors"
+              >
+                <Navigation className="w-3.5 h-3.5" /> Navigate
+              </a>
+            </>
+          ) : isNetworkStation ? (
+            <>
+              <Button
+                onClick={handleBookNow}
+                disabled={isOpen === false}
+                aria-disabled={isOpen === false}
+                className={cn(
+                  "flex-1 h-11 rounded-full font-semibold text-[13.5px] bg-[#0878FF] hover:bg-[#0666DC] text-white border-0 shadow-[0_12px_24px_-10px_rgba(8,120,255,0.55)] transition-all gap-1.5",
+                  isOpen === false && "bg-[#92C2FD] hover:bg-[#92C2FD] disabled:opacity-100 shadow-none cursor-not-allowed"
+                )}
+              >
+                <span>{isOpen === false ? "Currently Closed" : "Book / Request"}</span>
+                {isOpen !== false && <ArrowRight className="w-3.5 h-3.5" />}
+              </Button>
+              <Button
+                onClick={handleBookNow}
+                disabled={isOpen === false}
+                className="flex-1 h-11 rounded-full font-semibold text-[13px] bg-[#111318] hover:bg-[#0878FF] text-white border-0 transition-colors"
+              >
+                Station Details
+              </Button>
+            </>
           ) : (
             <Button
               onClick={handleBookNow}
               disabled={isOpen === false}
               aria-disabled={isOpen === false}
               className={cn(
-                "flex-1 rounded-full font-semibold text-[13.5px] bg-[#0878FF] hover:bg-[#0666DC] text-white border-0 shadow-[0_10px_22px_-8px_rgba(8,120,255,0.5)] transition-all",
-                isOpen === false && "opacity-60 cursor-not-allowed"
+                "w-full h-11 rounded-full font-semibold text-[14px] bg-[#0878FF] hover:bg-[#0666DC] text-white border-0 shadow-[0_12px_24px_-10px_rgba(8,120,255,0.58)] transition-all gap-1.5",
+                isOpen === false && "bg-[#92C2FD] hover:bg-[#92C2FD] disabled:opacity-100 shadow-none cursor-not-allowed"
               )}
             >
-              {isOpen === false ? "Currently Closed" : isPaused ? "Temporarily Paused" : "Book / Request"}
+              <span>{isOpen === false ? "Currently Closed" : isPaused ? "Temporarily Paused" : "Book / Request"}</span>
+              {isOpen !== false && !isPaused && <ArrowRight className="w-4 h-4" />}
             </Button>
-          )}
-
-          {isNetworkStation && !(googleMapsUrl || googleMapsLink) && (
-            <Button
-              onClick={handleBookNow}
-              disabled={isOpen === false}
-              className="flex-1 rounded-full font-semibold bg-[#111318] hover:bg-[#0878FF] text-white border-0"
-            >
-              Station Details
-            </Button>
-          )}
-
-          {hostPhone && (
-            <>
-              <a
-                href={getPhoneLink()}
-                className="flex items-center justify-center w-10 h-10 rounded-full border border-[#E2E6ED] bg-[#FAFAFC] hover:bg-[#EEF0F4] transition-colors shrink-0"
-                aria-label="Call host"
-              >
-                <Phone className="w-4 h-4 text-[#4C5566]" />
-              </a>
-              <a
-                href={getWhatsAppLink()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center w-10 h-10 rounded-full border border-[#E2E6ED] bg-[#FAFAFC] hover:bg-[#EEF0F4] transition-colors shrink-0"
-                aria-label="Message host on WhatsApp"
-              >
-                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-muted-foreground" aria-hidden="true">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
-                </svg>
-              </a>
-            </>
           )}
         </div>
       </div>

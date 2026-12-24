@@ -4,46 +4,27 @@
 export default function SpotCardSkeleton() {
   return (
     <div
-      className="rounded-[22px] border border-[#E2E6ED] bg-white overflow-hidden shadow-[0_12px_30px_-18px_rgba(17,19,24,0.10)]"
+      className="rounded-[24px] border border-[#E2E6ED] bg-white overflow-hidden shadow-[0_14px_38px_-20px_rgba(17,19,24,0.12)]"
       aria-hidden="true"
     >
-      <div className="relative h-48 bg-[#EEF0F4] overflow-hidden">
+      <div className="relative h-48 rounded-b-[18px] bg-[#EEF0F4] overflow-hidden">
         <div className="absolute inset-0 skeleton-shimmer" />
       </div>
 
-      <div className="p-5 space-y-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="h-5 w-24 rounded-full bg-[#EEF0F4] overflow-hidden">
-            <div className="h-full skeleton-shimmer" />
-          </div>
-          <div className="h-5 w-16 rounded-full bg-[#EEF0F4] overflow-hidden">
-            <div className="h-full skeleton-shimmer" />
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="h-5 w-3/4 rounded-lg bg-[#EEF0F4] overflow-hidden">
-            <div className="h-full skeleton-shimmer" />
-          </div>
-          <div className="h-4 w-1/2 rounded-lg bg-[#EEF0F4] overflow-hidden">
-            <div className="h-full skeleton-shimmer" />
-          </div>
-        </div>
-
-        <div className="h-16 w-full rounded-2xl bg-[#F4F6FA] overflow-hidden">
+      <div className="p-4 sm:p-5 space-y-3">
+        <div className="h-5 w-3/4 rounded-lg bg-[#EEF0F4] overflow-hidden">
           <div className="h-full skeleton-shimmer" />
         </div>
 
-        <div className="flex items-center gap-4 pt-1">
-          <div className="h-4 w-16 rounded bg-[#EEF0F4] overflow-hidden">
-            <div className="h-full skeleton-shimmer" />
-          </div>
-          <div className="h-4 w-14 rounded bg-[#EEF0F4] overflow-hidden">
-            <div className="h-full skeleton-shimmer" />
-          </div>
+        <div className="h-20 w-full rounded-[16px] bg-[#F4F6FA] border border-[#E6EAF1] overflow-hidden">
+          <div className="h-full skeleton-shimmer" />
         </div>
 
-        <div className="h-10 w-full rounded-full bg-[#EEF0F4] overflow-hidden mt-2">
+        <div className="h-14 w-full rounded-[14px] bg-[#F4F6FA]/70 border border-[#E6EAF1] overflow-hidden">
+          <div className="h-full skeleton-shimmer" />
+        </div>
+
+        <div className="h-11 w-full rounded-full bg-[#EEF0F4] overflow-hidden">
           <div className="h-full skeleton-shimmer" />
         </div>
       </div>
