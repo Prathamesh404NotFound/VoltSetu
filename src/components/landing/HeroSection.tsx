@@ -80,7 +80,7 @@ export default function HeroSection() {
       />
 
       {/* Top Editorial Header Row — COMPLETELY SEPARATE from the moving images & bike below */}
-      <div className="relative z-30 shrink-0 w-full max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 pt-2 sm:pt-3 pb-4 sm:pb-5 lg:pb-6">
+      <div className="relative z-30 shrink-0 w-full max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 pt-1.5 sm:pt-2.5 pb-2.5 sm:pb-3 lg:pb-2">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 lg:gap-8">
           <div className="space-y-2.5 sm:space-y-3">
             <motion.div
@@ -198,7 +198,7 @@ export default function HeroSection() {
               height={610}
               fetchPriority="high"
               decoding="async"
-              className="relative z-10 h-full max-h-[360px] sm:max-h-[430px] lg:max-h-[540px] xl:max-h-[630px] w-auto max-w-[96vw] sm:max-w-[84vw] lg:max-w-[820px] object-contain drop-shadow-[0_24px_38px_rgba(17,19,24,0.3)] select-none"
+              className="relative z-10 h-full max-h-[395px] sm:max-h-[470px] lg:max-h-[600px] xl:max-h-[700px] w-auto max-w-[96vw] sm:max-w-[88vw] lg:max-w-[920px] xl:max-w-[980px] object-contain origin-bottom drop-shadow-[0_24px_38px_rgba(17,19,24,0.3)] select-none"
             />
           </div>
         </motion.div>

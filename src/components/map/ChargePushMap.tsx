@@ -586,6 +586,26 @@ export function ChargePushMap({
     const map = mapRef.current;
     if (!map || !mapLoaded || routeGeometry) return;
 
+    if (emergencyMode && spots.length > 0) {
+      const bounds = new LngLatBounds();
+      let validCount = 0;
+      if (effectiveUserLoc) {
+        bounds.extend([effectiveUserLoc.lng, effectiveUserLoc.lat]);
+        validCount++;
+      }
+      spots.forEach((s) => {
+        const norm = normalizeCoordinates(s.coordinates?.lat ?? s.lat, s.coordinates?.lng ?? s.lng);
+        if (norm) {
+          bounds.extend([norm.lng, norm.lat]);
+          validCount++;
+        }
+      });
+      if (validCount > 1) {
+        map.fitBounds(bounds, { padding: 48, maxZoom: 14 });
+        return;
+      }
+    }
+
     if (effectiveUserLoc) {
       map.flyTo({ center: [effectiveUserLoc.lng, effectiveUserLoc.lat], zoom: 14 });
     } else if (spots.length > 0) {
@@ -602,7 +622,7 @@ export function ChargePushMap({
         map.fitBounds(bounds, { padding: 48, maxZoom: 14 });
       }
     }
-  }, [mapLoaded, effectiveUserLoc, spots, routeGeometry, geojsonVersion]);
+  }, [mapLoaded, effectiveUserLoc, spots, routeGeometry, emergencyMode, geojsonVersion]);
 
   // Recenter handler
   const handleRecenter = async () => {

@@ -64,8 +64,21 @@ function formatDistance(km: number): string {
  * approximate using their city centroid (registry) when no lat/lng is stored.
  */
 export function spotCoordinate(spot: ChargingSpot): { lat: number; lng: number } | null {
-  const s = spot as ChargingSpot & { lat?: number; lng?: number };
-  if (Number.isFinite(s.lat) && Number.isFinite(s.lng)) return { lat: s.lat!, lng: s.lng! };
+  const s = spot as ChargingSpot & {
+    lat?: number;
+    lng?: number;
+    coordinates?: { lat?: number | string; lng?: number | string };
+  };
+  const nestedLat = s.coordinates?.lat !== undefined ? Number(s.coordinates.lat) : NaN;
+  const nestedLng = s.coordinates?.lng !== undefined ? Number(s.coordinates.lng) : NaN;
+  if (Number.isFinite(nestedLat) && Number.isFinite(nestedLng) && !(nestedLat === 0 && nestedLng === 0)) {
+    return { lat: nestedLat, lng: nestedLng };
+  }
+  const flatLat = s.lat !== undefined ? Number(s.lat) : NaN;
+  const flatLng = s.lng !== undefined ? Number(s.lng) : NaN;
+  if (Number.isFinite(flatLat) && Number.isFinite(flatLng) && !(flatLat === 0 && flatLng === 0)) {
+    return { lat: flatLat, lng: flatLng };
+  }
   const slug = getActiveCities()
     .map((c) => c.slug)
     .find((slug) => spot.city?.toLowerCase().includes(slug) || slug === spot.city?.toLowerCase());
