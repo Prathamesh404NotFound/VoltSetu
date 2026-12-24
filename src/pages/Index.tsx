@@ -1,7 +1,6 @@
 import { useState } from "react";
 import SEO from "@/components/SEO";
 import HeroSection from "@/components/landing/HeroSection";
-import HeroFeatureStrip from "@/components/landing/HeroFeatureStrip";
 import AboutSection from "@/components/landing/AboutSection";
 import HowItWorksSection from "@/components/landing/HowItWorksSection";
 import NetworkPartnersSection from "@/components/landing/NetworkPartnersSection";
@@ -30,13 +29,10 @@ const Index = () => {
         schema={orgSchema}
       />
 
-      {/* Hero + Infinite Right-to-Left Layered Card Track + Motorcycle Showcase */}
+      {/* Hero + Infinite Right-to-Left BackgroundImageTrack + Motorcycle Showcase */}
       <HeroSection />
 
-      {/* 4-Item Editorial Feature Strip */}
-      <HeroFeatureStrip />
-
-      {/* Section A — About ChargePush */}
+      {/* Section A — Feature Strip + About ChargePush (1 screen) */}
       <AboutSection />
 
       {/* Section B — Interactive 3-Step Flow */}

@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-import { Play } from "lucide-react";
 import cardIndiaRoad from "@/assets/landing/card-india-road.webp";
 import cardChargingStation from "@/assets/landing/card-charging-station.webp";
 import cardLocalBusiness from "@/assets/landing/card-local-business.webp";
@@ -99,23 +97,12 @@ function RoutePreviewSurface() {
 }
 
 interface BackgroundImageTrackProps {
-  /** Animation duration for one full seamless loop (e.g. "36s"). */
+  /** Animation duration for one full seamless loop (e.g. "44s"). */
   speed?: string;
 }
 
-export default function BackgroundImageTrack({ speed = "38s" }: BackgroundImageTrackProps) {
-  const [prefersReduced, setPrefersReduced] = useState(false);
-  const [overrideMotion, setOverrideMotion] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReduced(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  // Duplicate sequence exactly twice for seamless -50% translateX loop
+export default function BackgroundImageTrack({ speed = "44s" }: BackgroundImageTrackProps) {
+  // Duplicate sequence twice for a seamless infinite -50% translate3d loop
   const loopedCards = [...BACKGROUND_CARDS, ...BACKGROUND_CARDS];
 
   return (
@@ -124,29 +111,25 @@ export default function BackgroundImageTrack({ speed = "38s" }: BackgroundImageT
       style={{ ["--track-speed" as string]: speed }}
       aria-label="Charging ecosystem visuals moving in the background"
     >
-      {/* Subtle soft edge masks blending cards seamlessly into the clean light studio backdrop */}
+      {/* Soft edge fades blending cards smoothly into the clean light backdrop */}
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-20 lg:w-32 z-10 bg-gradient-to-r from-[#F2F4F7] via-[#F2F4F7]/75 to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 lg:w-32 z-10 bg-gradient-to-r from-[#F2F4F7] via-[#F2F4F7]/75 to-transparent"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-20 lg:w-32 z-10 bg-gradient-to-l from-[#F2F4F7] via-[#F2F4F7]/75 to-transparent"
+        className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 lg:w-32 z-10 bg-gradient-to-l from-[#F2F4F7] via-[#F2F4F7]/75 to-transparent"
         aria-hidden="true"
       />
 
-      {/* Quiet, uniform, soft-contrast moving card track */}
-      <div
-        className={`cp-bg-track flex items-center py-4 sm:py-5 ${
-          overrideMotion ? "cp-motion-override" : ""
-        }`}
-      >
+      {/* Always-scrolling slow infinite RIGHT -> LEFT track */}
+      <div className="cp-bg-track flex items-center py-2 sm:py-3">
         {loopedCards.map((card, index) => {
           const isClone = index >= BACKGROUND_CARDS.length;
           return (
             <div
               key={`${card.id}-${index}`}
               aria-hidden={isClone ? "true" : undefined}
-              className="shrink-0 w-[132px] h-[168px] sm:w-[160px] sm:h-[204px] lg:w-[180px] lg:h-[228px] xl:w-[202px] xl:h-[256px] mx-2.5 sm:mx-3 lg:mx-3.5 rounded-[18px] overflow-hidden bg-white shadow-[0_14px_34px_-18px_rgba(17,19,24,0.16)]"
+              className="shrink-0 w-[128px] h-[160px] sm:w-[156px] sm:h-[192px] lg:w-[172px] lg:h-[212px] xl:w-[196px] xl:h-[240px] [@media(min-width:1024px)_and_(max-height:720px)]:w-[146px] [@media(min-width:1024px)_and_(max-height:720px)]:h-[180px] mx-2.5 sm:mx-3 lg:mx-3.5 rounded-[18px] overflow-hidden bg-white shadow-[0_14px_34px_-18px_rgba(17,19,24,0.16)]"
             >
               {card.type === "image" && card.image ? (
                 <img
@@ -165,20 +148,6 @@ export default function BackgroundImageTrack({ speed = "38s" }: BackgroundImageT
           );
         })}
       </div>
-
-      {/* Gentle accessible opt-in only when OS prefers-reduced-motion is active */}
-      {prefersReduced && !overrideMotion && (
-        <div className="relative z-20 flex justify-end max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 pb-1">
-          <button
-            type="button"
-            onClick={() => setOverrideMotion(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 border border-[#DDE3EC] text-[11px] font-medium text-[#4A5363] hover:text-[#0878FF] hover:border-[#0878FF]/40 transition-colors"
-          >
-            <Play className="w-3 h-3 fill-current" />
-            Play background motion
-          </button>
-        </div>
-      )}
     </div>
   );
 }

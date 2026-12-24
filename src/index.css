@@ -531,8 +531,8 @@
 
 /* Seamless infinite right-to-left ChargePush BackgroundImageTrack (GPU-composited) */
 @keyframes cpBgTrackRTL {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 .cp-bg-track {
@@ -540,7 +540,7 @@
   flex-wrap: nowrap;
   width: max-content;
   will-change: transform;
-  animation: cpBgTrackRTL var(--track-speed, 38s) linear infinite;
+  animation: cpBgTrackRTL var(--track-speed, 44s) linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -549,12 +549,11 @@
     opacity: 1 !important;
     transform: none !important;
   }
+  /* Keep the signature background card loop gently gliding as requested */
   .cp-bg-track {
-    animation: none !important;
-    transform: translateX(0);
-  }
-  .cp-bg-track.cp-motion-override {
-    animation: cpBgTrackRTL var(--track-speed, 38s) linear infinite !important;
+    animation: cpBgTrackRTL var(--track-speed, 44s) linear infinite !important;
+    animation-duration: var(--track-speed, 44s) !important;
+    animation-iteration-count: infinite !important;
   }
 }
 
