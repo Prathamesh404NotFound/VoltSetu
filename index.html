@@ -3,16 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ChargePush — Charge. Push. Go. | Distributed EV Charging Access Network</title>
+    <title>ChargePush — Find EV Chargers, Route Planner, Partner Hosting &amp; Rescue</title>
 
-    <!-- Resource Hints -->
+    <!-- Resource Hints & Critical Font Preloads -->
+    <link rel="preload" href="/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/V8mDoQDjQSkFtoMM3T6r8E7mPbF4C_k3HqU.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://charge-nest-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin />
+    <link rel="dns-prefetch" href="https://charge-nest-default-rtdb.asia-southeast1.firebasedatabase.app" />
     <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
     <link rel="dns-prefetch" href="https://tiles.openfreemap.org" />
 
     <!-- Primary Meta Tags -->
-    <meta name="description" content="ChargePush is a distributed EV charging-access network connecting EV riders with nearby charging access from home hosts and local spots. Charge. Push. Go." />
-    <meta name="keywords" content="ChargePush, charge push go, EV charging network, electric vehicle charging spot, host EV charging, EV scooter charger, find EV charger, book charging spot, power your neighborhood, EV charging India, electric scooter charging" />
+    <meta name="description" content="Find nearby EV chargers, plan EV routes with charging stops, request emergency EV rescue charging, or become a ChargePush charging partner and earn from your space." />
+    <meta name="keywords" content="ChargePush, find EV chargers near me, EV charging spots India, EV route planner, charging along route, emergency EV charging rescue, become EV charging partner, host EV charger, rent 15A EV plug, electric scooter charging, EV charging network" />
     <meta name="author" content="ChargePush Network" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="rating" content="general" />
@@ -109,12 +112,58 @@
     {
       "@context": "https://schema.org",
       "@type": "Service",
-      "name": "Distributed EV Charging Access Network",
+      "name": "ChargePush EV Charging Access Services",
       "provider": {
         "@type": "Organization",
         "name": "ChargePush"
       },
-      "serviceType": "EV Charging Access Network"
+      "serviceType": "EV Charging Access Network",
+      "areaServed": {
+        "@type": "Country",
+        "name": "India"
+      },
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "ChargePush Services",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Find EV Chargers",
+              "url": "https://chargepush.vercel.app/spots",
+              "description": "Discover and book nearby EV charging spots from dedicated stations, local businesses, and verified home hosts."
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "EV Route Planner",
+              "url": "https://chargepush.vercel.app/route",
+              "description": "Plan journeys and locate EV charging access directly along your route."
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Become a Charging Partner",
+              "url": "https://chargepush.vercel.app/host",
+              "description": "List suitable EV charging facilities and optional rider amenities to earn extra income."
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Emergency EV Charging Rescue",
+              "url": "https://chargepush.vercel.app/rescue",
+              "description": "Locate urgent nearby charging access when your EV battery runs low."
+            }
+          }
+        ]
+      }
     }
     </script>
 
@@ -169,14 +218,26 @@
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Find a Charger",
+          "name": "Find Chargers",
           "item": "https://chargepush.vercel.app/spots"
         },
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Become a Host",
+          "name": "Route Planner",
+          "item": "https://chargepush.vercel.app/route"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Become a Partner",
           "item": "https://chargepush.vercel.app/host"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Emergency Rescue",
+          "item": "https://chargepush.vercel.app/rescue"
         }
       ]
     }

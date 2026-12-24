@@ -66,6 +66,9 @@ export default function HeroSection() {
         <img
           src={chargePushWatermark}
           alt=""
+          width={689}
+          height={471}
+          decoding="async"
           className="w-full h-auto object-contain"
         />
       </motion.div>
@@ -191,6 +194,8 @@ export default function HeroSection() {
             <img
               src={heroMotorcycle}
               alt="Matte graphite electric motorcycle with electric-blue highlights representing ChargePush mobility"
+              width={776}
+              height={610}
               fetchPriority="high"
               decoding="async"
               className="relative z-10 h-full max-h-[320px] sm:max-h-[390px] lg:max-h-[480px] xl:max-h-[580px] w-auto max-w-[92vw] sm:max-w-[78vw] lg:max-w-[720px] object-contain drop-shadow-[0_20px_30px_rgba(17,19,24,0.28)] select-none"

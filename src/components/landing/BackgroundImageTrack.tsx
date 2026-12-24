@@ -135,7 +135,9 @@ export default function BackgroundImageTrack({ speed = "44s" }: BackgroundImageT
                 <img
                   src={card.image}
                   alt={isClone ? "" : card.alt}
-                  loading="eager"
+                  width={card.id === "standard-plug" ? 780 : 720}
+                  height={card.id === "standard-plug" ? 585 : 960}
+                  loading={isClone ? "lazy" : "eager"}
                   decoding="async"
                   className="w-full h-full object-cover saturate-[0.68] contrast-[0.90] brightness-[1.06] opacity-[0.68]"
                 />

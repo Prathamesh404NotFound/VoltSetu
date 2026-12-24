@@ -7,23 +7,27 @@ export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 interface SEOProps {
   title: string;
   description: string;
+  keywords?: string;
   canonical?: string;
   ogImage?: string;
+  ogImageAlt?: string;
   noindex?: boolean;
-  schema?: object;
+  schema?: object | object[];
   ogType?: "website" | "article" | "profile";
 }
 
 /**
  * ChargePush Production SEO Component
- * Ensures clean canonical origin resolution, Open Graph / Twitter metadata,
- * indexability flags, and structured data injection.
+ * Ensures clean canonical origin resolution, service-targeted metadata,
+ * Open Graph / Twitter metadata, indexability flags, and JSON-LD injection.
  */
 export default function SEO({
   title,
   description,
+  keywords,
   canonical,
   ogImage,
+  ogImageAlt = "ChargePush EV charging network",
   noindex = false,
   schema,
   ogType = "website",
@@ -50,11 +54,14 @@ export default function SEO({
     }
   }
 
+  const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+
   return (
     <Helmet>
       {/* Primary Metadata */}
       <title>{title}</title>
       <meta name="description" content={description} />
+      {keywords && <meta name="keywords" content={keywords} />}
       <meta
         name="robots"
         content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"}
@@ -68,6 +75,7 @@ export default function SEO({
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={resolvedOgImage} />
+      <meta property="og:image:alt" content={ogImageAlt} />
       <meta property="og:locale" content="en_IN" />
 
       {/* Twitter Card */}
@@ -76,13 +84,14 @@ export default function SEO({
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={resolvedOgImage} />
+      <meta name="twitter:image:alt" content={ogImageAlt} />
 
       {/* Structured Data */}
-      {schema && (
-        <script type="application/ld+json">
-          {JSON.stringify(schema)}
+      {schemas.map((entry, idx) => (
+        <script key={idx} type="application/ld+json">
+          {JSON.stringify(entry)}
         </script>
-      )}
+      ))}
     </Helmet>
   );
 }

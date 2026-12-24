@@ -1,36 +1,46 @@
-import { useState, useEffect, useCallback } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { useState, useEffect, lazy, Suspense } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Menu, X, ArrowRight, ChevronDown, LogIn } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuth } from "./Auth/AuthProvider";
-import GoogleLoginModal from "./Auth/GoogleLoginModal";
 import UserMenu from "./Auth/UserMenu";
 import NotificationBell from "./NotificationBell";
 import { toast } from "sonner";
 import { requestNotificationPermission } from "@/lib/browserNotifications";
-import BookDemoModal from "@/components/landing/BookDemoModal";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import chargePushMark from "@/assets/chargepush-brand-mark.png";
 
-const NAV_ITEMS = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "solutions", label: "Solutions" },
-  { id: "partners", label: "Partners" },
-  { id: "contact", label: "Contact" },
+// Lazy-load modals so they don't bloat initial page load when closed
+const GoogleLoginModal = lazy(() => import("./Auth/GoogleLoginModal"));
+const BookDemoModal = lazy(() => import("@/components/landing/BookDemoModal"));
+
+// Core ChargePush services (matching existing routes in App.tsx)
+const SERVICE_LINKS = [
+  { to: "/spots", label: "Find Chargers" },
+  { to: "/route", label: "Route Planner" },
+  { to: "/host", label: "Become a Partner" },
+  { to: "/rescue", label: "Rescue" },
 ] as const;
 
-type SectionId = (typeof NAV_ITEMS)[number]["id"];
+const MORE_LINKS = [
+  { to: "/how-it-works", label: "How It Works" },
+  { to: "/pricing", label: "Pricing" },
+  { to: "/about-contact", label: "About & Contact" },
+] as const;
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [demoModalOpen, setDemoModalOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<SectionId>("home");
 
   const location = useLocation();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const isHome = location.pathname === "/";
@@ -53,47 +63,6 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  // Track active section while scrolling on the landing page
-  useEffect(() => {
-    if (!isHome) return;
-
-    const sectionElements = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
-      (el): el is HTMLElement => Boolean(el)
-    );
-    if (sectionElements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveSection(visible[0].target.id as SectionId);
-        }
-      },
-      {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.1, 0.25, 0.5, 0.75],
-      }
-    );
-
-    sectionElements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [isHome]);
-
-  // Handle cross-route hash navigation (e.g. from /spots clicking "About")
-  useEffect(() => {
-    if (isHome && location.hash) {
-      const targetId = location.hash.replace("#", "");
-      const el = document.getElementById(targetId);
-      if (el) {
-        requestAnimationFrame(() => {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-      }
-    }
-  }, [isHome, location.hash]);
 
   // Close mobile drawer on route change or Escape
   useEffect(() => {
@@ -134,25 +103,7 @@ export default function Navbar() {
     }
   }, [user]);
 
-  const handleNavClick = useCallback(
-    (sectionId: SectionId) => {
-      setMobileOpen(false);
-      if (isHome) {
-        const el = document.getElementById(sectionId);
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-          setActiveSection(sectionId);
-        }
-      } else {
-        if (sectionId === "home") {
-          navigate("/");
-        } else {
-          navigate(`/#${sectionId}`);
-        }
-      }
-    },
-    [isHome, navigate]
-  );
+  const isMoreActive = MORE_LINKS.some((link) => location.pathname === link.to);
 
   return (
     <>
@@ -171,17 +122,11 @@ export default function Navbar() {
             : "bg-transparent py-3.5 lg:py-4 border-b border-transparent"
         )}
       >
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-12 flex items-center justify-between gap-2 lg:gap-4">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-2 lg:gap-4">
           {/* Left: Actual ChargePush logo mark & brand name */}
           <Link
             to="/"
-            onClick={(e) => {
-              if (isHome) {
-                e.preventDefault();
-                handleNavClick("home");
-              }
-            }}
-            className="flex items-center gap-2 sm:gap-2.5 lg:gap-3 group flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0878FF] focus-visible:ring-offset-4 rounded-lg"
+            className="flex items-center gap-2 lg:gap-2.5 group flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0878FF] focus-visible:ring-offset-4 rounded-lg"
             aria-label="ChargePush Home"
           >
             <img
@@ -189,28 +134,28 @@ export default function Navbar() {
               alt="ChargePush logo"
               width={36}
               height={36}
+              decoding="sync"
               className="w-8 h-8 lg:w-9 lg:h-9 rounded-[10px] object-contain shadow-[0_6px_18px_-6px_rgba(8,120,255,0.55)] transition-transform duration-300 group-hover:scale-[1.04]"
             />
-            <span className="font-display font-extrabold text-[15px] sm:text-[16px] lg:text-[19px] tracking-[0.04em] text-[#111318] uppercase">
+            <span className="font-display font-extrabold text-[15px] lg:text-[18px] tracking-[0.04em] text-[#111318] uppercase whitespace-nowrap">
               ChargePush
             </span>
           </Link>
 
-          {/* Center: Clean editorial navigation links */}
+          {/* Center: Service-focused navigation links */}
           <nav
             aria-label="Main Navigation"
-            className="hidden md:flex items-center gap-0.5 lg:gap-2"
+            className="hidden lg:flex items-center gap-0.5 xl:gap-1.5"
           >
-            {NAV_ITEMS.map((item) => {
-              const isActive = isHome && activeSection === item.id;
+            {SERVICE_LINKS.map((item) => {
+              const isActive = location.pathname === item.to;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNavClick(item.id)}
-                  aria-current={isActive ? "true" : undefined}
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "relative px-2.5 lg:px-4 py-2 text-[13px] lg:text-[14px] font-medium transition-colors duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0878FF] whitespace-nowrap",
+                    "relative px-3 xl:px-3.5 py-2 text-[13.5px] xl:text-[14px] font-medium transition-colors duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0878FF] whitespace-nowrap",
                     isActive
                       ? "text-[#111318] font-semibold"
                       : "text-[#4D5666] hover:text-[#111318]"
@@ -221,47 +166,109 @@ export default function Navbar() {
                     <motion.span
                       layoutId="cp-nav-active-underline"
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute left-2.5 right-2.5 lg:left-4 lg:right-4 bottom-0.5 h-[2px] rounded-full bg-[#0878FF]"
+                      className="absolute left-3 right-3 bottom-0.5 h-[2px] rounded-full bg-[#0878FF]"
                     />
                   )}
-                </button>
+                </Link>
               );
             })}
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="More ChargePush pages"
+                  className={cn(
+                    "relative inline-flex items-center gap-1 px-3 xl:px-3.5 py-2 text-[13.5px] xl:text-[14px] font-medium transition-colors duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0878FF] whitespace-nowrap",
+                    isMoreActive
+                      ? "text-[#111318] font-semibold"
+                      : "text-[#4D5666] hover:text-[#111318]"
+                  )}
+                >
+                  More
+                  <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+                  {isMoreActive && (
+                    <span className="absolute left-3 right-3 bottom-0.5 h-[2px] rounded-full bg-[#0878FF]" />
+                  )}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="w-48 rounded-2xl p-1.5 shadow-[0_20px_48px_-14px_rgba(17,19,24,0.2)] border border-[#E2E6ED] bg-[#FAFAFC]"
+              >
+                {MORE_LINKS.map((link) => (
+                  <DropdownMenuItem key={link.to} asChild className="rounded-xl cursor-pointer">
+                    <Link
+                      to={link.to}
+                      className={cn(
+                        "w-full font-medium text-[13.5px] px-3 py-2 transition-colors",
+                        location.pathname === link.to
+                          ? "text-[#0878FF] font-semibold bg-[#0878FF]/[0.08]"
+                          : "text-[#111318] hover:bg-[#EEF0F4]"
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
 
-          {/* Right: Book a Demo + optional signed-in user controls */}
-          <div className="hidden md:flex items-center gap-2 lg:gap-3 flex-shrink-0">
-            {user && (
+          {/* Right: Log In + Book a Demo (or User Menu when authenticated) */}
+          <div className="hidden lg:flex items-center gap-2 xl:gap-2.5 flex-shrink-0">
+            {user ? (
               <div className="flex items-center gap-1.5 mr-1">
                 <NotificationBell />
                 <UserMenu />
               </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setLoginModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#D4DBE6] bg-white hover:bg-[#EEF0F4] text-[#111318] text-[13.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0878FF] whitespace-nowrap"
+              >
+                <LogIn className="w-3.5 h-3.5 text-[#0878FF]" />
+                Log In
+              </button>
             )}
 
             <button
               type="button"
               onClick={() => setDemoModalOpen(true)}
-              className="group inline-flex items-center gap-1.5 lg:gap-2 px-4 lg:px-6 py-2 lg:py-2.5 rounded-full bg-[#0878FF] hover:bg-[#0666DC] active:scale-[0.98] text-white text-[13px] lg:text-[14px] font-semibold shadow-[0_10px_24px_-8px_rgba(8,120,255,0.55)] hover:shadow-[0_14px_28px_-8px_rgba(8,120,255,0.65)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0878FF] focus-visible:ring-offset-2 whitespace-nowrap"
+              className="group inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#0878FF] hover:bg-[#0666DC] active:scale-[0.98] text-white text-[13.5px] font-semibold shadow-[0_10px_24px_-8px_rgba(8,120,255,0.55)] hover:shadow-[0_14px_28px_-8px_rgba(8,120,255,0.65)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0878FF] focus-visible:ring-offset-2 whitespace-nowrap"
             >
               Book a Demo
-              <ArrowRight className="w-3.5 h-3.5 lg:w-4 lg:h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </button>
           </div>
 
-          {/* Mobile Hamburger Button */}
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden w-10 h-10 rounded-full bg-white/90 border border-[#E2E6ED] text-[#111318] flex items-center justify-center shadow-sm hover:bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0878FF]"
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {/* Mobile / Tablet compact controls */}
+          <div className="flex lg:hidden items-center gap-2">
+            {!user && (
+              <button
+                type="button"
+                onClick={() => setLoginModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#D4DBE6] bg-white text-[#111318] text-[12.5px] font-semibold hover:bg-[#EEF0F4] transition-colors whitespace-nowrap"
+              >
+                <LogIn className="w-3.5 h-3.5 text-[#0878FF]" />
+                Log In
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="w-10 h-10 rounded-full bg-white border border-[#E2E6ED] text-[#111318] flex items-center justify-center shadow-sm hover:bg-[#EEF0F4] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0878FF]"
+              aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
 
-        {/* Animated Mobile Drawer */}
+        {/* Animated Mobile / Tablet Drawer */}
         <AnimatePresence>
           {mobileOpen && (
             <motion.div
@@ -269,30 +276,58 @@ export default function Navbar() {
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="md:hidden absolute top-full left-0 right-0 bg-[#FAFAFC] border-b border-[#E2E6ED] shadow-[0_24px_48px_-16px_rgba(17,19,24,0.22)]"
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:hidden absolute top-full left-0 right-0 bg-[#FAFAFC] border-b border-[#E2E6ED] shadow-[0_24px_48px_-16px_rgba(17,19,24,0.22)]"
             >
               <nav aria-label="Mobile Navigation" className="px-5 py-5 flex flex-col gap-1">
-                {NAV_ITEMS.map((item, idx) => {
-                  const isActive = isHome && activeSection === item.id;
+                <p className="px-4 pb-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#7A8496]">
+                  Services
+                </p>
+                {SERVICE_LINKS.map((item, idx) => {
+                  const isActive = location.pathname === item.to;
                   return (
-                    <motion.button
-                      key={item.id}
-                      type="button"
-                      initial={{ opacity: 0, x: -10 }}
+                    <motion.div
+                      key={item.to}
+                      initial={{ opacity: 0, x: -8 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.04, duration: 0.2 }}
-                      onClick={() => handleNavClick(item.id)}
+                      transition={{ delay: idx * 0.03, duration: 0.18 }}
+                    >
+                      <Link
+                        to={item.to}
+                        onClick={() => setMobileOpen(false)}
+                        aria-current={isActive ? "page" : undefined}
+                        className={cn(
+                          "w-full px-4 py-2.5 rounded-xl text-[15px] font-medium transition-colors flex items-center justify-between",
+                          isActive
+                            ? "bg-[#0878FF]/[0.08] text-[#0878FF] font-semibold"
+                            : "text-[#2A303C] hover:bg-[#EEF0F4]"
+                        )}
+                      >
+                        <span>{item.label}</span>
+                        {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#0878FF]" />}
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+
+                <div className="my-2 border-t border-[#E6EAF0]" />
+
+                {MORE_LINKS.map((item) => {
+                  const isActive = location.pathname === item.to;
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "w-full text-left px-4 py-3 rounded-xl text-[15px] font-medium transition-colors flex items-center justify-between",
+                        "w-full px-4 py-2.5 rounded-xl text-[14.5px] font-medium transition-colors",
                         isActive
                           ? "bg-[#0878FF]/[0.08] text-[#0878FF] font-semibold"
-                          : "text-[#2A303C] hover:bg-[#EEF0F4]"
+                          : "text-[#4D5666] hover:bg-[#EEF0F4] hover:text-[#111318]"
                       )}
                     >
-                      <span>{item.label}</span>
-                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#0878FF]" />}
-                    </motion.button>
+                      {item.label}
+                    </Link>
                   );
                 })}
 
@@ -310,32 +345,24 @@ export default function Navbar() {
                       setMobileOpen(false);
                       setDemoModalOpen(true);
                     }}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#0878FF] text-white text-[15px] font-semibold shadow-[0_10px_24px_-8px_rgba(8,120,255,0.5)] hover:bg-[#0666DC] transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#0878FF] text-white text-[15px] font-semibold shadow-[0_10px_24px_-8px_rgba(8,120,255,0.5)] hover:bg-[#0666DC] transition-colors"
                   >
                     Book a Demo
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
                   {!user && (
-                    <div className="grid grid-cols-2 gap-2 pt-1">
-                      <Link
-                        to="/spots"
-                        onClick={() => setMobileOpen(false)}
-                        className="text-center py-2.5 px-3 rounded-full bg-[#EEF0F4] text-[#111318] text-xs font-semibold hover:bg-[#E2E6ED] transition-colors"
-                      >
-                        Explore Chargers
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMobileOpen(false);
-                          setLoginModalOpen(true);
-                        }}
-                        className="text-center py-2.5 px-3 rounded-full border border-[#DCE1E9] bg-white text-[#111318] text-xs font-semibold hover:bg-[#F5F7FA] transition-colors"
-                      >
-                        Sign In
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        setLoginModalOpen(true);
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-[#D4DBE6] bg-white text-[#111318] text-[14.5px] font-semibold hover:bg-[#EEF0F4] transition-colors"
+                    >
+                      <LogIn className="w-4 h-4 text-[#0878FF]" />
+                      Log In with Google
+                    </button>
                   )}
                 </div>
               </nav>
@@ -344,8 +371,16 @@ export default function Navbar() {
         </AnimatePresence>
       </header>
 
-      <BookDemoModal isOpen={demoModalOpen} onClose={() => setDemoModalOpen(false)} />
-      <GoogleLoginModal isOpen={loginModalOpen} onClose={() => setLoginModalOpen(false)} />
+      {demoModalOpen && (
+        <Suspense fallback={null}>
+          <BookDemoModal isOpen={demoModalOpen} onClose={() => setDemoModalOpen(false)} />
+        </Suspense>
+      )}
+      {loginModalOpen && (
+        <Suspense fallback={null}>
+          <GoogleLoginModal isOpen={loginModalOpen} onClose={() => setLoginModalOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 }
