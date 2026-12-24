@@ -466,9 +466,9 @@
   }
   .cp-hero-canvas {
     background:
-      radial-gradient(65% 50% at 72% 24%, rgba(66, 207, 255, 0.08) 0%, transparent 70%),
-      radial-gradient(55% 45% at 15% 18%, rgba(8, 120, 255, 0.06) 0%, transparent 70%),
-      linear-gradient(180deg, #FAFAFC 0%, #EEF0F4 52%, #E3E7EE 74%, #D9DFE8 100%);
+      radial-gradient(50% 42% at 68% 26%, rgba(66, 207, 255, 0.06) 0%, transparent 72%),
+      radial-gradient(48% 40% at 50% 62%, rgba(8, 120, 255, 0.05) 0%, transparent 70%),
+      linear-gradient(180deg, #FAFAFC 0%, #F4F6F9 48%, #ECEFF4 80%, #E5E9F0 100%);
   }
   .cp-float-slow {
     animation: cpFloat 6.5s ease-in-out infinite;
@@ -529,26 +529,18 @@
   60%, 100% { transform: translateX(100%); }
 }
 
-/* Seamless infinite right-to-left ChargePush card tracks (GPU-composited, outside @layer) */
-@keyframes cpMarqueeRTL {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
+/* Seamless infinite right-to-left ChargePush BackgroundImageTrack (GPU-composited) */
+@keyframes cpBgTrackRTL {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
-.cp-marquee-track {
+.cp-bg-track {
   display: flex;
   flex-wrap: nowrap;
   width: max-content;
   will-change: transform;
-  animation: cpMarqueeRTL 30s linear infinite;
-}
-
-.cp-marquee-track-slow {
-  display: flex;
-  flex-wrap: nowrap;
-  width: max-content;
-  will-change: transform;
-  animation: cpMarqueeRTL 48s linear infinite;
+  animation: cpBgTrackRTL var(--track-speed, 38s) linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -557,15 +549,12 @@
     opacity: 1 !important;
     transform: none !important;
   }
-  .cp-marquee-track, .cp-marquee-track-slow {
+  .cp-bg-track {
     animation: none !important;
-    transform: translate3d(0, 0, 0);
+    transform: translateX(0);
   }
-  .cp-marquee-track.cp-motion-override {
-    animation: cpMarqueeRTL 34s linear infinite !important;
-  }
-  .cp-marquee-track-slow.cp-motion-override {
-    animation: cpMarqueeRTL 52s linear infinite !important;
+  .cp-bg-track.cp-motion-override {
+    animation: cpBgTrackRTL var(--track-speed, 38s) linear infinite !important;
   }
 }
 
