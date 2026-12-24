@@ -11,7 +11,12 @@ import {
   Marker,
   NavigationControl,
   AttributionControl,
+  setWorkerUrl,
 } from "maplibre-gl";
+
+if (typeof window !== "undefined") {
+  setWorkerUrl("/maplibre-gl/maplibre-gl-worker.mjs");
+}
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_CONFIG, CARTO_RASTER_STYLE, OSM_RASTER_STYLE } from "@/lib/mapConfig";
 import { getCityFallbackCoordinates } from "@/lib/hostRegistration";

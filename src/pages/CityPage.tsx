@@ -93,27 +93,27 @@ export default function CityPage() {
           </div>
         </section>
 
-        <section className="py-12 bg-soft-gray">
+        <section className="py-12 bg-[#EEF0F4]">
           <div className="container mx-auto px-4 max-w-4xl space-y-6">
             <div className="grid lg:grid-cols-2 gap-6">
-              <div className="rounded-2xl bg-card border border-border p-8 shadow-sm">
-                <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center mb-5">
-                  <BatteryCharging className="w-7 h-7 text-white" />
+              <div className="rounded-[22px] bg-white border border-[#E2E6ED] p-8 shadow-[0_12px_32px_-18px_rgba(17,19,24,0.12)]">
+                <div className="w-12 h-12 rounded-2xl bg-[#111318] flex items-center justify-center mb-5">
+                  <BatteryCharging className="w-6 h-6 text-[#42CFFF]" />
                 </div>
-                <h3 className="font-display font-bold text-xl text-foreground mb-3">Be a launch host in {city.name}</h3>
-                <p className="text-muted-foreground leading-relaxed mb-4">
+                <h3 className="font-display font-bold text-xl text-[#111318] mb-3">Be a launch host in {city.name}</h3>
+                <p className="text-[#555F70] leading-relaxed mb-5">
                   First hosts get priority verification and featured placement on the {city.name} network page before the city officially opens.
                 </p>
-                <Button asChild className="gradient-primary btn-forward">
+                <Button asChild className="rounded-full bg-[#0878FF] hover:bg-[#0666DC] text-white font-semibold px-6">
                   <Link to={`/host?city=${city.slug}`}>Power Your Neighborhood First</Link>
                 </Button>
               </div>
-              <div className="rounded-2xl bg-card border border-border p-8 shadow-sm">
-                <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center mb-5">
-                  <Bike className="w-7 h-7 text-white" />
+              <div className="rounded-[22px] bg-white border border-[#E2E6ED] p-8 shadow-[0_12px_32px_-18px_rgba(17,19,24,0.12)]">
+                <div className="w-12 h-12 rounded-2xl bg-[#0878FF]/10 flex items-center justify-center mb-5">
+                  <Bike className="w-6 h-6 text-[#0878FF]" />
                 </div>
-                <h3 className="font-display font-bold text-xl text-foreground mb-3">Early riders get first dibs</h3>
-                <p className="text-muted-foreground leading-relaxed mb-4">
+                <h3 className="font-display font-bold text-xl text-[#111318] mb-3">Early riders get first dibs</h3>
+                <p className="text-[#555F70] leading-relaxed mb-4">
                   Join the waitlist and we'll notify you the moment verified spots go live in {city.name}.
                 </p>
               </div>
@@ -190,54 +190,54 @@ export default function CityPage() {
       </section>
 
       {/* Live count strip */}
-      <section className="py-6 bg-soft-gray">
+      <section className="py-5 bg-[#FAFAFC] border-b border-[#E2E6ED]">
         <div className="container mx-auto px-4">
-          <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-[#555F70]">
             <span className="flex items-center gap-1.5">
-              <Zap className="w-4 h-4 text-primary" />
-              <span className="font-semibold text-foreground">{loading ? "…" : (spotCount ?? "—")}</span> charging spots listed
+              <Zap className="w-4 h-4 text-[#0878FF]" />
+              <span className="font-semibold text-[#111318]">{loading ? "…" : (spotCount ?? "—")}</span> charging spots listed
             </span>
             {!loading && spotCount === 0 && (
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-[#646E80]">
                 Be the first host in {city.name} — get featured when the network opens
               </span>
             )}
             <span className="flex items-center gap-1.5">
-              <BadgeCheck className="w-4 h-4 text-emerald-500" /> Verified hosts
+              <BadgeCheck className="w-4 h-4 text-[#16A34A]" /> Verified hosts
             </span>
             <span className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-primary" /> Live availability
+              <Clock className="w-4 h-4 text-[#0878FF]" /> Live availability
             </span>
           </div>
         </div>
       </section>
 
       {/* Riders and hosts */}
-      <section className="py-20 bg-soft-gray">
+      <section className="py-20 bg-[#EEF0F4]">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-6 max-w-5xl mx-auto">
-            <div className="reveal rounded-2xl bg-card border border-border p-8 shadow-sm hover:shadow-xl transition-all duration-300">
-              <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center mb-5">
-                <Bike className="w-7 h-7 text-white" />
+            <div className="reveal rounded-[22px] bg-white border border-[#E2E6ED] p-8 shadow-[0_12px_32px_-18px_rgba(17,19,24,0.12)] hover:shadow-[0_22px_48px_-18px_rgba(17,19,24,0.16)] transition-all duration-300">
+              <div className="w-12 h-12 rounded-2xl bg-[#0878FF]/10 flex items-center justify-center mb-5">
+                <Bike className="w-6 h-6 text-[#0878FF]" />
               </div>
-              <h3 className="font-display font-bold text-2xl text-foreground mb-3">Riding an EV in {city.name}?</h3>
-              <p className="text-muted-foreground leading-relaxed mb-5">
+              <h3 className="font-display font-bold text-2xl text-[#111318] mb-3">Riding an EV in {city.name}?</h3>
+              <p className="text-[#555F70] leading-relaxed mb-6">
                 {city.seo?.why ??
                   "Skip the long search for charging. Book a verified host outlet near you, check live availability, and keep moving."}
               </p>
-              <Button asChild className="gradient-primary btn-forward">
+              <Button asChild className="rounded-full bg-[#0878FF] hover:bg-[#0666DC] text-white font-semibold px-6">
                 <Link to="/spots">Find a Charge</Link>
               </Button>
             </div>
-            <div className="reveal rounded-2xl bg-card border border-border p-8 shadow-sm hover:shadow-xl transition-all duration-300" style={{ transitionDelay: "0.1s" }}>
-              <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center mb-5">
-                <BatteryCharging className="w-7 h-7 text-white" />
+            <div className="reveal rounded-[22px] bg-white border border-[#E2E6ED] p-8 shadow-[0_12px_32px_-18px_rgba(17,19,24,0.12)] hover:shadow-[0_22px_48px_-18px_rgba(17,19,24,0.16)] transition-all duration-300" style={{ transitionDelay: "0.1s" }}>
+              <div className="w-12 h-12 rounded-2xl bg-[#111318] flex items-center justify-center mb-5">
+                <BatteryCharging className="w-6 h-6 text-[#42CFFF]" />
               </div>
-              <h3 className="font-display font-bold text-2xl text-foreground mb-3">Have a spare outlet?</h3>
-              <p className="text-muted-foreground leading-relaxed mb-5">
+              <h3 className="font-display font-bold text-2xl text-[#111318] mb-3">Have a spare outlet?</h3>
+              <p className="text-[#555F70] leading-relaxed mb-6">
                 EV riders in {city.name} are looking for convenient charging access. List your host outlet, control availability, and earn from usage.
               </p>
-              <Button asChild className="gradient-primary btn-forward">
+              <Button asChild className="rounded-full bg-[#111318] hover:bg-[#0878FF] text-white font-semibold px-6 transition-colors">
                 <Link to="/host">Power Your Neighborhood</Link>
               </Button>
             </div>
@@ -274,7 +274,7 @@ export default function CityPage() {
         title={`Charging in ${city.name}, Made Simple`}
         subtitle="ChargePush is growing across India — join riders and hosts building the charging network."
       />
-      <Button asChild className="fixed bottom-20 right-4 z-40 rounded-full shadow-xl gradient-primary px-5 py-3 text-sm font-semibold hover:-translate-y-0.5 transition-transform">
+      <Button asChild className="fixed bottom-20 right-4 z-40 rounded-full shadow-[0_14px_30px_-10px_rgba(8,120,255,0.55)] bg-[#0878FF] hover:bg-[#0666DC] text-white px-5 py-3 text-sm font-semibold hover:-translate-y-0.5 transition-all">
         <Link to="/spots">
           <MapPin className="w-4 h-4 mr-1" /> Spots in {city.name} <ArrowRight className="w-4 h-4" />
         </Link>

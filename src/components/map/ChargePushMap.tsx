@@ -14,8 +14,13 @@ import {
   Marker,
   LngLatBounds,
   Popup,
+  setWorkerUrl,
   type GeoJSONSource,
 } from "maplibre-gl";
+
+if (typeof window !== "undefined") {
+  setWorkerUrl("/maplibre-gl/maplibre-gl-worker.mjs");
+}
 import "maplibre-gl/dist/maplibre-gl.css";
 import type GeoJSON from "geojson";
 import { MAP_CONFIG, CARTO_RASTER_STYLE, OSM_RASTER_STYLE, normalizeCoordinates } from "@/lib/mapConfig";
@@ -53,6 +58,12 @@ export function ChargePushMap({
   const [availabilityMap, setAvailabilityMap] = useState<Record<string, SpotAvailability>>({});
   const [activePopupSpot, setActivePopupSpot] = useState<ChargingSpotItem | null>(null);
   const [geojsonVersion, setGeojsonVersion] = useState(0);
+
+  // Keep latest callbacks/spots in refs so MapLibre layer click handlers never go stale
+  const spotsRef = useRef(spots);
+  spotsRef.current = spots;
+  const onSelectSpotRef = useRef(onSelectSpot);
+  onSelectSpotRef.current = onSelectSpot;
 
   // Handler refs for safe removal/re-addition after style changes
   const clusterClickRef = useRef<((e: any) => void) | null>(null);
@@ -109,12 +120,21 @@ export function ChargePushMap({
         map.once("load", triggerMapReady);
       }
 
-      // Tile loading error fallback handler (OpenFreeMap vector -> Carto -> OSM)
+      // Tile loading error fallback handler (OSM -> Carto Voyager)
       map.on("error", (e: any) => {
         const errStr = String(e?.error?.message || e?.error || e?.message || "");
-        if (!styleFallbackAttemptedRef.current && (errStr.includes("style") || errStr.includes("fetch") || errStr.includes("VectorTile") || errStr.includes("404") || errStr.includes("Failed"))) {
+        if (!errStr.includes("ERR_ABORTED")) {
+          console.warn("MapLibre error:", errStr);
+        }
+        if (
+          !styleFallbackAttemptedRef.current &&
+          (errStr.includes("style") ||
+            errStr.includes("VectorTile") ||
+            errStr.includes("404") ||
+            errStr.includes("Failed to fetch"))
+        ) {
           styleFallbackAttemptedRef.current = true;
-          console.warn("OpenFreeMap vector tile issue, activating Carto Voyager raster tile fallback...", errStr);
+          console.warn("Primary tile issue, activating Carto Voyager raster tile fallback...", errStr);
           try {
             map.setStyle(CARTO_RASTER_STYLE as any);
           } catch {
@@ -127,6 +147,12 @@ export function ChargePushMap({
 
       // Style re-load listener (triggers layer re-hydration)
       map.on("style.load", () => {
+        clusterClickRef.current = null;
+        unclusteredClickRef.current = null;
+        clusterEnterRef.current = null;
+        clusterLeaveRef.current = null;
+        unclusteredEnterRef.current = null;
+        unclusteredLeaveRef.current = null;
         setGeojsonVersion((v) => v + 1);
         setTimeout(() => map.resize(), 50);
       });
@@ -228,19 +254,9 @@ export function ChargePushMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapLoaded) return;
+    if (!map.getStyle()) return;
 
-    const removeHandlers = () => {
-      if (clusterClickRef.current) { map.off("click", "clusters", clusterClickRef.current); clusterClickRef.current = null; }
-      if (unclusteredClickRef.current) { map.off("click", "unclustered-chargers", unclusteredClickRef.current); unclusteredClickRef.current = null; }
-      if (clusterEnterRef.current) { map.off("mouseenter", "clusters", clusterEnterRef.current); clusterEnterRef.current = null; }
-      if (clusterLeaveRef.current) { map.off("mouseleave", "clusters", clusterLeaveRef.current); clusterLeaveRef.current = null; }
-      if (unclusteredEnterRef.current) { map.off("mouseenter", "unclustered-chargers", unclusteredEnterRef.current); unclusteredEnterRef.current = null; }
-      if (unclusteredLeaveRef.current) { map.off("mouseleave", "unclustered-chargers", unclusteredLeaveRef.current); unclusteredLeaveRef.current = null; }
-    };
-
-    removeHandlers();
-
-    const geoSource = map.getSource("chargers-source") as GeoJSONSource;
+    const geoSource = map.getSource("chargers-source") as GeoJSONSource | undefined;
     if (geoSource) {
       geoSource.setData(geojsonSpots);
     } else {
@@ -251,8 +267,40 @@ export function ChargePushMap({
         clusterMaxZoom: 14,
         clusterRadius: 50,
       });
+    }
 
-      // Cluster circles
+    // Ensure cluster halo & circles exist
+    if (!map.getLayer("clusters-halo")) {
+      map.addLayer({
+        id: "clusters-halo",
+        type: "circle",
+        source: "chargers-source",
+        filter: ["has", "point_count"],
+        paint: {
+          "circle-color": [
+            "step",
+            ["get", "point_count"],
+            "#42CFFF",
+            10,
+            "#0878FF",
+            30,
+            "#111318",
+          ],
+          "circle-radius": [
+            "step",
+            ["get", "point_count"],
+            26,
+            10,
+            32,
+            30,
+            38,
+          ],
+          "circle-opacity": 0.22,
+        },
+      });
+    }
+
+    if (!map.getLayer("clusters")) {
       map.addLayer({
         id: "clusters",
         type: "circle",
@@ -262,44 +310,86 @@ export function ChargePushMap({
           "circle-color": [
             "step",
             ["get", "point_count"],
-            "#06b6d4",
+            "#0878FF",
             10,
-            "#3b82f6",
+            "#0878FF",
             30,
-            "#8b5cf6",
+            "#111318",
           ],
           "circle-radius": [
             "step",
             ["get", "point_count"],
-            20,
+            19,
             10,
-            25,
+            24,
             30,
-            30,
+            29,
           ],
           "circle-stroke-width": 3,
-          "circle-stroke-color": "#ffffff",
-          "circle-opacity": 0.9,
+          "circle-stroke-color": "#FFFFFF",
+          "circle-opacity": 0.96,
         },
       });
+    }
 
-      // Cluster count text
+    // Cluster count text (only add when style provides glyphs)
+    if (!map.getLayer("cluster-count") && map.getStyle()?.glyphs) {
+      try {
+        map.addLayer({
+          id: "cluster-count",
+          type: "symbol",
+          source: "chargers-source",
+          filter: ["has", "point_count"],
+          layout: {
+            "text-field": ["get", "point_count_abbreviated"],
+            "text-font": ["Noto Sans Bold"],
+            "text-size": 13,
+            "text-allow-overlap": true,
+            "text-ignore-placement": true,
+          },
+          paint: {
+            "text-color": "#FFFFFF",
+          },
+        });
+      } catch (err) {
+        console.warn("Cluster count label skipped:", err);
+      }
+    }
+
+    // Soft halo behind individual station pins for clear visibility on OSM tiles
+    if (!map.getLayer("unclustered-chargers-halo")) {
       map.addLayer({
-        id: "cluster-count",
-        type: "symbol",
+        id: "unclustered-chargers-halo",
+        type: "circle",
         source: "chargers-source",
-        filter: ["has", "point_count"],
-        layout: {
-          "text-field": "{point_count_abbreviated}",
-          "text-font": ["DIN Offc Pro Medium", "Arial Unicode MS Bold"],
-          "text-size": 14,
-        },
+        filter: ["!", ["has", "point_count"]],
         paint: {
-          "text-color": "#ffffff",
+          "circle-color": [
+            "match",
+            ["get", "statusColor"],
+            "electric",
+            "#0878FF",
+            "green",
+            "#16A34A",
+            "amber",
+            "#D97706",
+            "gray",
+            "#646E80",
+            "#0878FF",
+          ],
+          "circle-radius": [
+            "case",
+            ["boolean", ["get", "selected"], false],
+            20,
+            15,
+          ],
+          "circle-opacity": 0.22,
         },
       });
+    }
 
-      // Unclustered charger circles
+    // Unclustered charger pin circles
+    if (!map.getLayer("unclustered-chargers")) {
       map.addLayer({
         id: "unclustered-chargers",
         type: "circle",
@@ -310,27 +400,29 @@ export function ChargePushMap({
             "match",
             ["get", "statusColor"],
             "electric",
-            "#06b6d4",
+            "#0878FF",
             "green",
-            "#10b981",
+            "#16A34A",
             "amber",
-            "#f59e0b",
+            "#D97706",
             "gray",
-            "#6b7280",
-            "#06b6d4",
+            "#646E80",
+            "#0878FF",
           ],
           "circle-radius": [
             "case",
             ["boolean", ["get", "selected"], false],
             12,
-            8,
+            9,
           ],
           "circle-stroke-width": 2.5,
           "circle-stroke-color": "#FFFFFF",
         },
       });
+    }
 
-      // Cluster click -> zoom in
+    // Attach click & hover handlers once per layer lifecycle (reading latest spots via refs)
+    if (!clusterClickRef.current && map.getLayer("clusters")) {
       clusterClickRef.current = (e: any) => {
         const features = map.queryRenderedFeatures(e.point, { layers: ["clusters"] });
         const clusterId = features[0]?.properties?.cluster_id;
@@ -348,31 +440,36 @@ export function ChargePushMap({
         }
       };
       map.on("click", "clusters", clusterClickRef.current);
+    }
 
-      // Individual charger click -> show popup
+    if (!unclusteredClickRef.current && map.getLayer("unclustered-chargers")) {
       unclusteredClickRef.current = (e: any) => {
         const feature = e.features?.[0];
         if (!feature) return;
         const spotId = feature.properties?.id;
-        const matchedSpot = spots.find((s) => s.id === spotId);
+        const matchedSpot = spotsRef.current.find((s) => s.id === spotId);
         if (matchedSpot) {
           setActivePopupSpot(matchedSpot);
-          if (onSelectSpot) onSelectSpot(matchedSpot);
+          if (onSelectSpotRef.current) onSelectSpotRef.current(matchedSpot);
         }
       };
       map.on("click", "unclustered-chargers", unclusteredClickRef.current);
+    }
 
-      // Cursor hover feedback
+    if (!clusterEnterRef.current && map.getLayer("clusters")) {
       clusterEnterRef.current = () => (map.getCanvas().style.cursor = "pointer");
       clusterLeaveRef.current = () => (map.getCanvas().style.cursor = "");
-      unclusteredEnterRef.current = () => (map.getCanvas().style.cursor = "pointer");
-      unclusteredLeaveRef.current = () => (map.getCanvas().style.cursor = "");
       map.on("mouseenter", "clusters", clusterEnterRef.current);
       map.on("mouseleave", "clusters", clusterLeaveRef.current);
+    }
+
+    if (!unclusteredEnterRef.current && map.getLayer("unclustered-chargers")) {
+      unclusteredEnterRef.current = () => (map.getCanvas().style.cursor = "pointer");
+      unclusteredLeaveRef.current = () => (map.getCanvas().style.cursor = "");
       map.on("mouseenter", "unclustered-chargers", unclusteredEnterRef.current);
       map.on("mouseleave", "unclustered-chargers", unclusteredLeaveRef.current);
     }
-  }, [geojsonSpots, mapLoaded, spots, selectedSpotId, onSelectSpot, emergencyMode, geojsonVersion]);
+  }, [geojsonSpots, mapLoaded, geojsonVersion]);
 
   // Route layer update
   useEffect(() => {
@@ -402,12 +499,16 @@ export function ChargePushMap({
               "line-cap": "round",
             },
             paint: {
-              "line-color": emergencyMode ? "#DC2626" : "#2563EB",
+              "line-color": emergencyMode ? "#DC2626" : "#0878FF",
               "line-width": 5,
-              "line-opacity": 0.85,
+              "line-opacity": 0.88,
             },
           },
-          "clusters"
+          map.getLayer("clusters-halo")
+            ? "clusters-halo"
+            : map.getLayer("clusters")
+              ? "clusters"
+              : undefined
         );
       } else {
         (map.getSource("route-source") as GeoJSONSource).setData(routeGeoJSON);
@@ -438,8 +539,8 @@ export function ChargePushMap({
             <style>
               @keyframes user-pulse { 0% { transform: scale(0.6); opacity: 0.8; } 100% { transform: scale(2.4); opacity: 0; } }
             </style>
-            <div style="position:absolute;width:24px;height:24px;background:#2563EB;border-radius:50%;opacity:0.12;animation:user-pulse 1.8s infinite ease-out;"></div>
-            <div style="position:absolute;top:4px;left:4px;width:16px;height:16px;background:#2563EB;border:2.5px solid #FFFFFF;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.25);"></div>
+            <div style="position:absolute;width:24px;height:24px;background:#0878FF;border-radius:50%;opacity:0.16;animation:user-pulse 1.8s infinite ease-out;"></div>
+            <div style="position:absolute;top:4px;left:4px;width:16px;height:16px;background:#0878FF;border:2.5px solid #FFFFFF;border-radius:50%;box-shadow:0 2px 8px rgba(8,120,255,0.45);"></div>
           </div>
         `;
 
@@ -464,7 +565,7 @@ export function ChargePushMap({
       if (!destMarkerRef.current) {
         const el = document.createElement("div");
         el.innerHTML = `
-            <div style="width:28px;height:28px;background:#111827;border:2px solid #FFFFFF;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;">
+            <div style="width:28px;height:28px;background:#111318;border:2px solid #FFFFFF;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 10px rgba(17,19,24,0.32);display:flex;align-items:center;justify-content:center;">
             <div style="width:8px;height:8px;background:#FFFFFF;border-radius:50%;transform:rotate(45deg);"></div>
           </div>
         `;
@@ -519,21 +620,32 @@ export function ChargePushMap({
     }
   };
 
-  const containerStyle: React.CSSProperties = height ? { height, minHeight: height } : { height: "500px", minHeight: "350px" };
+  const containerStyle: React.CSSProperties | undefined = height ? { height, minHeight: height } : undefined;
 
   return (
     <div
       className={cn(
-        "relative w-full rounded-2xl overflow-hidden shadow-md border border-border bg-card",
+        "relative w-full rounded-[20px] overflow-hidden shadow-md border border-[#E2E6ED] bg-[#EEF0F4]",
+        !height && "h-[500px] min-h-[380px]",
         className
       )}
       style={containerStyle}
     >
+      {/* Initial Map Loading Indicator */}
+      {!mapLoaded && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#EEF0F4]">
+          <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-sm border border-[#E2E6ED] text-xs font-semibold text-[#111318]">
+            <Loader2 className="w-4 h-4 animate-spin text-[#0878FF]" />
+            <span>Loading map…</span>
+          </div>
+        </div>
+      )}
+
       {/* Loading Overlay */}
       {locationLoading && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/60 backdrop-blur-xs">
-          <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full shadow-lg border border-border text-xs font-semibold text-foreground">
-            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#FAFAFC]/70 backdrop-blur-xs">
+          <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-lg border border-[#E2E6ED] text-xs font-semibold text-[#111318]">
+            <Loader2 className="w-4 h-4 animate-spin text-[#0878FF]" />
             <span>Finding your location...</span>
           </div>
         </div>
@@ -544,17 +656,17 @@ export function ChargePushMap({
         <button
           type="button"
           onClick={handleRecenter}
-          className="absolute top-4 right-4 z-10 p-2.5 bg-card/90 backdrop-blur-md hover:bg-card text-foreground rounded-full shadow-md border border-border/80 transition-transform active:scale-95 cursor-pointer"
+          className="absolute top-4 right-4 z-10 p-2.5 bg-white/[0.95] backdrop-blur-md hover:bg-white text-[#111318] rounded-full shadow-[0_6px_18px_-6px_rgba(17,19,24,0.22)] border border-[#DCE2EB] transition-transform active:scale-95 cursor-pointer"
           title="Recenter on my location"
           aria-label="Recenter on my location"
         >
-          <Navigation className="w-4 h-4 text-primary" />
+          <Navigation className="w-4 h-4 text-[#0878FF]" />
         </button>
       )}
 
       {/* Accuracy Banner */}
       {userLocation && (
-        <div className="absolute top-4 left-4 z-10 px-3 py-1 bg-card/90 backdrop-blur-md rounded-full shadow-xs border border-border text-[11px] font-semibold text-muted-foreground">
+        <div className="absolute top-4 left-4 z-10 px-3 py-1 bg-white/[0.95] backdrop-blur-md rounded-full shadow-xs border border-[#DCE2EB] text-[11px] font-semibold text-[#4C5566]">
           {getAccuracyLabel(userLocation.accuracyTier, userLocation.accuracy)}
         </div>
       )}
@@ -564,21 +676,21 @@ export function ChargePushMap({
 
       {/* Selected Spot Popup / Card Modal */}
       {activePopupSpot && (
-        <div className="absolute bottom-4 left-4 right-4 z-20 max-w-sm mx-auto p-4 bg-card/95 backdrop-blur-md rounded-2xl shadow-xl border border-border/80 animate-slide-up">
+        <div className="absolute bottom-4 left-4 right-4 z-20 max-w-sm mx-auto p-4 bg-white/[0.97] backdrop-blur-md rounded-[20px] shadow-[0_18px_40px_-14px_rgba(17,19,24,0.26)] border border-[#E2E6ED] animate-slide-up">
           <div className="flex items-start justify-between gap-2 mb-1.5">
-            <div className="font-bold text-foreground text-sm flex items-center gap-1.5">
+            <div className="font-display font-bold text-[#111318] text-[15px] flex items-center gap-1.5 leading-snug">
               {activePopupSpot.name}
-              {activePopupSpot.isVerified && <BadgeCheck className="w-4 h-4 text-ev-green" />}
+              {activePopupSpot.isVerified && <BadgeCheck className="w-4 h-4 text-[#16A34A] shrink-0" />}
             </div>
             <button
               onClick={() => setActivePopupSpot(null)}
-              className="text-xs text-muted-foreground hover:text-foreground p-1"
+              className="text-xs text-[#646E80] hover:text-[#111318] p-1 rounded-full hover:bg-[#EEF0F4] transition-colors"
               aria-label="Close spot card"
             >
               ✕
             </button>
           </div>
-          <div className="text-xs text-muted-foreground mb-3">
+          <div className="text-xs text-[#555F70] mb-3.5">
             {activePopupSpot.city || "Nearby Spot"} • {activePopupSpot.isNetworkStation && (!activePopupSpot.pricePerHour || activePopupSpot.pricePerHour === 0) ? "Pay at Station" : (activePopupSpot.pricePerHour ? `₹${activePopupSpot.pricePerHour}/hr` : "Free Charging")}
           </div>
           <button
@@ -586,7 +698,7 @@ export function ChargePushMap({
               if (onBookSpot) onBookSpot(activePopupSpot);
               setActivePopupSpot(null);
             }}
-            className="w-full py-2.5 px-4 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full py-2.5 px-4 bg-[#0878FF] hover:bg-[#0666DC] text-white font-semibold text-xs rounded-full shadow-[0_10px_22px_-8px_rgba(8,120,255,0.5)] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Zap className="w-3.5 h-3.5 fill-current" />
             Request Access

@@ -1,7 +1,51 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import fs from "fs";
 import { componentTagger } from "lovable-tagger";
+
+/**
+ * Serves & copies MapLibre GL v6 worker files (`maplibre-gl-worker.mjs` + `maplibre-gl-shared.mjs`).
+ * Without these files next to the bundle, MapLibre's GeoJSON worker fails silently in production
+ * builds and raster tiles load while station pins/clusters/routes never appear.
+ */
+function maplibreWorkerPlugin() {
+  const distDir = path.resolve(__dirname, "node_modules/maplibre-gl/dist");
+  const files = ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"];
+  const prefix = "/maplibre-gl/";
+
+  return {
+    name: "chargepush-maplibre-worker",
+    configureServer(server: any) {
+      server.middlewares.use((req: any, res: any, next: any) => {
+        const url = (req.url || "").split("?")[0];
+        if (url.startsWith(prefix)) {
+          const name = path.basename(url);
+          if (files.includes(name)) {
+            const fullPath = path.join(distDir, name);
+            if (fs.existsSync(fullPath)) {
+              res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+              res.setHeader("Cache-Control", "public, max-age=3600");
+              fs.createReadStream(fullPath).pipe(res);
+              return;
+            }
+          }
+        }
+        next();
+      });
+    },
+    writeBundle(options: any) {
+      const outDir = options.dir ? path.resolve(options.dir, "maplibre-gl") : path.resolve(__dirname, "dist/maplibre-gl");
+      fs.mkdirSync(outDir, { recursive: true });
+      for (const name of files) {
+        const src = path.join(distDir, name);
+        if (fs.existsSync(src)) {
+          fs.copyFileSync(src, path.join(outDir, name));
+        }
+      }
+    },
+  };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -12,7 +56,7 @@ export default defineConfig(({ mode }) => ({
       overlay: false,
     },
   },
-  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [react(), maplibreWorkerPlugin(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

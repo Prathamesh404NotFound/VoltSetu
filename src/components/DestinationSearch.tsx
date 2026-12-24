@@ -92,14 +92,14 @@ export default function DestinationSearch({
   return (
     <div ref={boxRef} className={cn("relative", className)}>
       <div className="relative">
-        <Navigation className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
+        <Navigation className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#0878FF]" />
         <input
           type="text"
           value={query}
           onChange={(e) => handleInput(e.target.value)}
           onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
           placeholder={placeholder}
-          className="w-full pl-11 pr-10 py-3 rounded-2xl bg-card border border-border text-foreground text-xs xl:text-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+          className="w-full pl-11 pr-10 py-3 rounded-full bg-[#FAFAFC] border border-[#DCE2EB] text-[#111318] placeholder:text-[#8A94A6] text-xs xl:text-sm focus:outline-none focus:ring-2 focus:ring-[#0878FF]/20 focus:border-[#0878FF] transition-all"
           aria-label="Destination search"
           autoComplete="off"
         />

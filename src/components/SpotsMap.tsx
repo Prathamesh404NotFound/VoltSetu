@@ -34,8 +34,8 @@ export default function SpotsMap({
       routeGeometry={routeGeometry}
       destination={destination}
       userLocationOverride={userLocationOverride}
-      height="500px"
-      className="h-[400px] md:h-[500px] lg:h-[600px] min-h-[400px] w-full"
+      height=""
+      className="h-[440px] md:h-[520px] lg:h-[600px] min-h-[420px] w-full rounded-[18px] border-0 shadow-none"
     />
   );
 }

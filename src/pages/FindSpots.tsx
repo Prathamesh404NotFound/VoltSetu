@@ -18,7 +18,6 @@ import BookingModal from "@/components/BookingModal";
 import CTABanner from "@/components/CTABanner";
 import DestinationSearch, { type Destination } from "@/components/DestinationSearch";
 import { TripPlannerPanel } from "@/components/TripPlannerPanel";
-import spotsMapImg from "@/assets/spots-map.jpg";
 import SpotsMap from "@/components/SpotsMap";
 import CitySelector from "@/components/CitySelector";
 import SEO from "@/components/SEO";
@@ -399,11 +398,11 @@ export default function FindSpots() {
       </section>
 
       {/* Sunken Filter Control Bar */}
-      <section className="py-6 bg-[#EEF0F4] border-b border-[#E0E5EC]">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 bg-white/80 p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
+      <section className="py-5 bg-[#EEF0F4] border-b border-[#E0E5EC]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 bg-white p-2.5 sm:p-3 rounded-[20px] border border-[#E2E6ED] shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)]">
             {/* Quick Filters */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-none">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
               {(
                 [
                   "All",
@@ -419,14 +418,15 @@ export default function FindSpots() {
                     key={f}
                     onClick={() => setActiveFilter(f)}
                     aria-pressed={activeFilter === f}
-                    className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${activeFilter === f
-                        ? "bg-primary text-primary-foreground shadow-md"
-                        : "bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-100/80 shadow-2xs"
-                      }`}
+                    className={`px-3.5 py-2 rounded-full text-[12.5px] sm:text-[13px] font-semibold whitespace-nowrap transition-all ${
+                      activeFilter === f
+                        ? "bg-[#0878FF] text-white shadow-[0_8px_18px_-8px_rgba(8,120,255,0.55)]"
+                        : "bg-[#F4F6FA] text-[#3A4150] hover:bg-[#E7EBF2]"
+                    }`}
                   >
                     {f}
                     {count !== null && (
-                      <span className={`ml-1.5 text-[11px] font-bold ${activeFilter === f ? "text-primary-foreground/80" : "text-slate-500"}`}>
+                      <span className={`ml-1.5 text-[11px] font-bold ${activeFilter === f ? "text-white/80" : "text-[#6B7588]"}`}>
                         {count}
                       </span>
                     )}
@@ -437,22 +437,22 @@ export default function FindSpots() {
 
             <div className="flex items-center gap-2.5 flex-shrink-0">
               <CitySelector variant="filter" />
-              <div className="flex items-center bg-slate-200/70 border border-slate-300/60 p-1 rounded-full w-fit shadow-inner-xs">
+              <div className="flex items-center bg-[#EEF0F4] border border-[#DDE2EA] p-1 rounded-full w-fit">
                 {(
                   [
-                    { id: "list" as const, label: "List View" },
-                    { id: "map" as const, label: "Map View" },
-                    { id: "route" as const, label: "On My Way" },
+                    { id: "list" as const, label: "List" },
+                    { id: "map" as const, label: "Map" },
+                    { id: "route" as const, label: "Route" },
                   ] as const
                 ).map(({ id, label }) => (
                   <button
                     key={id}
                     onClick={() => setViewMode(id)}
                     className={cn(
-                      "px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap",
+                      "px-3.5 py-1.5 rounded-full text-[12px] font-bold transition-all whitespace-nowrap",
                       viewMode === id
-                        ? "bg-white text-primary shadow-xs border border-slate-200/80"
-                        : "text-slate-600 hover:text-foreground"
+                        ? "bg-[#111318] text-white shadow-sm"
+                        : "text-[#4C5566] hover:text-[#111318]"
                     )}
                   >
                     {id === "route" && <Route className="w-3 h-3 inline mr-1 -mt-0.5" />}
@@ -465,16 +465,16 @@ export default function FindSpots() {
         </div>
       </section>
 
-      <section className="py-8 min-h-[50vh]">
-        <div className="container mx-auto px-4">
+      <section className="py-8 sm:py-10 min-h-[55vh] bg-[#FAFAFC]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12">
           {viewMode === "route" && (
             <div className="mb-8 space-y-4">
-              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm space-y-4">
+              <div className="rounded-[24px] border border-[#E2E6ED] bg-white p-5 sm:p-6 shadow-[0_14px_34px_-18px_rgba(17,19,24,0.12)] space-y-4">
                 <div>
-                  <h2 className="font-display font-semibold text-lg text-foreground mb-1">
+                  <h2 className="font-display font-bold text-[19px] text-[#111318] mb-1">
                     Plan your route
                   </h2>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-[13.5px] text-[#555F70]">
                     Find charging spots along your drive using OpenStreetMap search and driving directions.
                   </p>
                 </div>
@@ -648,11 +648,11 @@ export default function FindSpots() {
                 <div className="mt-10 flex justify-center">
                   <button
                     onClick={() => setPage((p) => p + 1)}
-                    className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl border border-primary/30 bg-white text-primary font-semibold text-sm hover:bg-primary/5 transition-all shadow-sm"
+                    className="inline-flex items-center gap-2 px-7 py-3 rounded-full border border-[#D4DBE6] bg-white text-[#111318] font-semibold text-[13.5px] hover:bg-[#EEF0F4] transition-all shadow-xs"
                   >
                     Load more spots
-                    <ChevronDown className="w-4 h-4" />
-                    <span className="text-muted-foreground font-normal">
+                    <ChevronDown className="w-4 h-4 text-[#0878FF]" />
+                    <span className="text-[#646E80] font-normal">
                       ({filteredSpots.length - paginatedSpots.length} remaining)
                     </span>
                   </button>
@@ -660,14 +660,35 @@ export default function FindSpots() {
               )}
             </>
           ) : (
-            <div className="w-full min-h-[400px]">
-              <SpotsMap
-                spots={filteredSpots}
-                onBookSpot={(spot) => setSelectedSpot(spot)}
-                routeGeometry={routeGeometry}
-                destination={destination}
-                userLocationOverride={userLocation}
-              />
+            <div className="w-full rounded-[24px] overflow-hidden border border-[#E2E6ED] bg-white p-2.5 sm:p-3 shadow-[0_20px_50px_-20px_rgba(17,19,24,0.16)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-2.5 pb-2.5 text-[12px] font-medium text-[#555F70]">
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#0878FF]" />
+                    Listed Spot
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+                    Available
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" />
+                    Occupied
+                  </span>
+                </div>
+                <span className="text-[11.5px] font-semibold text-[#111318]">
+                  {filteredSpots.length} on map
+                </span>
+              </div>
+              <div className="rounded-[18px] overflow-hidden">
+                <SpotsMap
+                  spots={filteredSpots}
+                  onBookSpot={(spot) => setSelectedSpot(spot)}
+                  routeGeometry={routeGeometry}
+                  destination={destination}
+                  userLocationOverride={userLocation}
+                />
+              </div>
             </div>
           )}
         </div>

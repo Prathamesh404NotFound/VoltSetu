@@ -60,15 +60,23 @@ export default function Loyalty() {
         description="Track your ChargePush rewards, badges, and charging streak."
         noindex
       />
-      <div className="mb-8 flex items-end justify-between">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display font-bold text-3xl">ChargePush Rewards</h1>
-          <p className="text-muted-foreground text-sm mt-1">
+          <div className="flex items-center gap-3 mb-2">
+            <span className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#0878FF]">
+              Rewards
+            </span>
+            <span className="w-10 h-px bg-[#0878FF]/45" aria-hidden="true" />
+          </div>
+          <h1 className="font-display font-bold text-[32px] sm:text-[40px] text-[#111318] tracking-[-0.03em]">
+            ChargePush <span className="text-[#0878FF]">Rewards</span>
+          </h1>
+          <p className="text-[#555F70] text-[14.5px] mt-1">
             Earn points for every session. Charge often, save CO₂, collect badges.
           </p>
         </div>
         {profile && (
-          <Badge className="gradient-primary text-white px-3 py-1 text-sm rounded-full">
+          <Badge className="bg-[#111318] text-white px-4 py-1.5 text-xs font-bold rounded-full border-0">
             Level {profile.level} Rider
           </Badge>
         )}
@@ -82,44 +90,44 @@ export default function Loyalty() {
         <div className="space-y-6">
           {/* Points + streak row */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="rounded-2xl">
+            <Card className="rounded-[22px] bg-white border-[#E2E6ED] shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)]">
               <CardContent className="p-5 flex flex-col gap-1">
-                <Zap className="w-5 h-5 text-primary mb-1" />
-                <p className="text-3xl font-bold">{profile.points}</p>
-                <p className="text-xs text-muted-foreground">Loyalty points</p>
-                <p className="text-[10px] text-muted-foreground">10/session · +5 for on-time ratings</p>
+                <Zap className="w-5 h-5 text-[#0878FF] mb-1" />
+                <p className="font-display text-3xl font-bold text-[#111318]">{profile.points}</p>
+                <p className="text-xs font-medium text-[#555F70]">Loyalty points</p>
+                <p className="text-[10px] text-[#646E80]">10/session · +5 for on-time ratings</p>
               </CardContent>
             </Card>
-            <Card className="rounded-2xl">
+            <Card className="rounded-[22px] bg-white border-[#E2E6ED] shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)]">
               <CardContent className="p-5 flex flex-col gap-1">
-                <Award className="w-5 h-5 text-ev-green mb-1" />
-                <p className="text-3xl font-bold">{profile.badges.length}</p>
-                <p className="text-xs text-muted-foreground">Badges earned</p>
-                <p className="text-[10px] text-muted-foreground">of {Object.keys(BADGES).length} available</p>
+                <Award className="w-5 h-5 text-[#16A34A] mb-1" />
+                <p className="font-display text-3xl font-bold text-[#111318]">{profile.badges.length}</p>
+                <p className="text-xs font-medium text-[#555F70]">Badges earned</p>
+                <p className="text-[10px] text-[#646E80]">of {Object.keys(BADGES).length} available</p>
               </CardContent>
             </Card>
-            <Card className="rounded-2xl">
+            <Card className="rounded-[22px] bg-white border-[#E2E6ED] shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)]">
               <CardContent className="p-5 flex flex-col gap-1">
-                <Leaf className={`w-5 h-5 mb-1 ${isDark() ? "text-[hsl(var(--ev-green))]" : "text-green-600"}`} />
-                <p className="text-3xl font-bold">{profile.co2Kg} kg</p>
-                <p className="text-xs text-muted-foreground">CO₂ saved vs petrol</p>
-                <p className="text-[10px] text-muted-foreground">~4 kg per completed session</p>
+                <Leaf className="w-5 h-5 mb-1 text-[#16A34A]" />
+                <p className="font-display text-3xl font-bold text-[#111318]">{profile.co2Kg} kg</p>
+                <p className="text-xs font-medium text-[#555F70]">CO₂ saved vs petrol</p>
+                <p className="text-[10px] text-[#646E80]">~4 kg per completed session</p>
               </CardContent>
             </Card>
-            <Card className="rounded-2xl">
+            <Card className="rounded-[22px] bg-white border-[#E2E6ED] shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)]">
               <CardContent className="p-5 flex flex-col gap-1">
                 <Flame className="w-5 h-5 text-orange-500 mb-1" />
-                <p className="text-3xl font-bold">{profile.streakWeeks}</p>
-                <p className="text-xs text-muted-foreground">Week streak</p>
-                <p className="text-[10px] text-muted-foreground">Consecutive weeks with a session</p>
+                <p className="font-display text-3xl font-bold text-[#111318]">{profile.streakWeeks}</p>
+                <p className="text-xs font-medium text-[#555F70]">Week streak</p>
+                <p className="text-[10px] text-[#646E80]">Consecutive weeks with a session</p>
               </CardContent>
             </Card>
           </div>
 
           {/* Badge grid */}
-          <Card className="rounded-2xl">
-            <CardHeader className="bg-primary/5">
-              <CardTitle className="text-lg">Badge Collection</CardTitle>
+          <Card className="rounded-[22px] bg-white border-[#E2E6ED] overflow-hidden shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)]">
+            <CardHeader className="bg-[#EEF0F4]/70 border-b border-[#E2E6ED]">
+              <CardTitle className="font-display text-lg text-[#111318]">Badge Collection</CardTitle>
             </CardHeader>
             <CardContent className="p-4">
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -159,8 +167,8 @@ export default function Loyalty() {
                 <p className="text-sm text-muted-foreground max-w-sm">
                   You've saved <span className={`font-bold ${isDark() ? "text-[hsl(var(--ev-green))]" : "text-green-600"}`}>{profile.co2Kg} kg of CO₂</span> versus a petrol scooter — that's {profile.co2Kg >= 50 ? "a whole tree's worth of cleaning" : "a real dent in pollution"}.
                 </p>
-                <Button variant="outline" size="sm" className="gap-1.5 mt-1" onClick={() => shareImpact(profile.co2Kg, profile.level)}>
-                  <Share2 className="w-3.5 h-3.5" /> Share my impact
+                <Button variant="outline" size="sm" className="rounded-full bg-white border-[#D4DBE6] text-[#111318] hover:bg-[#EEF0F4] gap-1.5 mt-1 px-5" onClick={() => shareImpact(profile.co2Kg, profile.level)}>
+                  <Share2 className="w-3.5 h-3.5 text-[#0878FF]" /> Share my impact
                 </Button>
               </CardContent>
             </Card>

@@ -191,23 +191,27 @@ export default function Dashboard() {
       {/* Header */}
       <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display font-bold text-3xl md:text-4xl text-card-foreground mb-2">
-            Welcome back, {profile?.displayName || user?.displayName || "User"}!
+          <div className="flex items-center gap-3 mb-2">
+            <span className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#0878FF]">Dashboard</span>
+            <span className="w-10 h-px bg-[#0878FF]/45" aria-hidden="true" />
+          </div>
+          <h1 className="font-display font-bold text-[30px] sm:text-[38px] text-[#111318] tracking-[-0.03em] leading-[1.08] mb-1.5">
+            Welcome back, <span className="text-[#0878FF]">{profile?.displayName || user?.displayName || "User"}</span>
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-[#555F70] text-[14.5px]">
             Manage your charging sessions and host earnings
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" className="gap-2" asChild>
+        <div className="flex flex-wrap gap-2.5">
+          <Button variant="outline" className="gap-2 rounded-full bg-white border-[#D4DBE6] text-[#111318] hover:bg-[#EEF0F4] font-semibold px-5" asChild>
             <Link to="/spots">
-              <MapPin className="w-4 h-4" />
-              Find Spots
+              <MapPin className="w-4 h-4 text-[#0878FF]" />
+              Find Chargers
             </Link>
           </Button>
-          <Button variant="outline" className="gap-2" asChild>
+          <Button variant="outline" className="gap-2 rounded-full bg-white border-[#D4DBE6] text-[#111318] hover:bg-[#EEF0F4] font-semibold px-5" asChild>
             <Link to="/saved">
-              <Heart className="w-4 h-4" />
+              <Heart className="w-4 h-4 text-[#0878FF]" />
               Saved Spots
             </Link>
           </Button>
@@ -215,55 +219,55 @@ export default function Dashboard() {
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <Card className="rounded-2xl hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+        <Card className="rounded-[22px] bg-white border-[#E2E6ED] shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)] hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-18px_rgba(17,19,24,0.16)] transition-all duration-300">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Spent</CardTitle>
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
-              <DollarSign className="h-5 w-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-[#0878FF]/10 text-[#0878FF] flex items-center justify-center">
+              <DollarSign className="h-5 w-5" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹{Math.round(totalSpent)}</div>
+            <div className="font-display text-2xl font-bold text-[#111318]">₹{Math.round(totalSpent)}</div>
             <p className="text-xs text-muted-foreground">All time charging costs</p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+        <Card className="rounded-[22px] bg-white border-[#E2E6ED] shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)] hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-18px_rgba(17,19,24,0.16)] transition-all duration-300">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Sessions</CardTitle>
-            <div className="w-10 h-10 rounded-xl gradient-green flex items-center justify-center">
-              <Zap className="h-5 w-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-[#111318] text-[#42CFFF] flex items-center justify-center">
+              <Zap className="h-5 w-5" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{completedCount}</div>
+            <div className="font-display text-2xl font-bold text-[#111318]">{completedCount}</div>
             <p className="text-xs text-muted-foreground">Completed charges</p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+        <Card className="rounded-[22px] bg-white border-[#E2E6ED] shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)] hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-18px_rgba(17,19,24,0.16)] transition-all duration-300">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Bookings</CardTitle>
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
-              <History className="h-5 w-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-[#0878FF]/10 text-[#0878FF] flex items-center justify-center">
+              <History className="h-5 w-5" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{bookings.length}</div>
+            <div className="font-display text-2xl font-bold text-[#111318]">{bookings.length}</div>
             <p className="text-xs text-muted-foreground">Including pending & cancelled</p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl hover:-translate-y-1 hover:shadow-xl transition-all duration-300" asChild>
+        <Card className="rounded-[22px] bg-white border-[#E2E6ED] shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)] hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-18px_rgba(17,19,24,0.16)] transition-all duration-300" asChild>
           <Link to="/saved">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Saved CO₂</CardTitle>
-            <div className="w-10 h-10 rounded-xl gradient-green flex items-center justify-center">
-              <TrendingUp className="h-5 w-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-[#111318] text-[#42CFFF] flex items-center justify-center">
+              <TrendingUp className="h-5 w-5" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{completedCount * 4 || "—"} kg</div>
+            <div className="font-display text-2xl font-bold text-[#111318]">{completedCount * 4 || "—"} kg</div>
             <p className="text-xs text-muted-foreground">Estimated at ~4kg CO₂ per charge vs. petrol scooter</p>
           </CardContent>
           </Link>
@@ -472,7 +476,7 @@ export default function Dashboard() {
 
         {/* 7-day session trend (hosts) / engagement (riders) */}
         {isHost && hostSpots.length > 0 && (
-          <Card className="rounded-2xl hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+          <Card className="rounded-[22px] bg-white border-[#E2E6ED] shadow-[0_10px_28px_-18px_rgba(17,19,24,0.12)] hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-18px_rgba(17,19,24,0.16)] transition-all duration-300">
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-primary" /> Sessions — last 7 days

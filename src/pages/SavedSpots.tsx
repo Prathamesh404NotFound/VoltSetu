@@ -31,20 +31,25 @@ export default function SavedSpots() {
         title="Saved Charging Spots | ChargePush"
         description="Your saved EV charging spots, ready for quick booking. ChargePush keeps your favorite neighborhood charging points in one place."
       />
-      <div className="pt-24 pb-16 min-h-[80vh]">
-        <div className="container mx-auto px-4">
+      <div className="min-h-screen bg-[#FAFAFC] pt-24 pb-20">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="mb-8">
-            <h1 className="font-display font-bold text-3xl md:text-4xl text-foreground tracking-squish mb-2 flex items-center gap-3">
-              <Heart className="w-7 h-7 text-primary fill-primary/20" />
-              Saved Spots
+            <div className="flex items-center gap-3 mb-2.5">
+              <span className="text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#0878FF]">
+                Account
+              </span>
+              <span className="w-10 h-px bg-[#0878FF]/45" aria-hidden="true" />
+            </div>
+            <h1 className="font-display font-bold text-[32px] sm:text-[42px] text-[#111318] tracking-[-0.03em] mb-2">
+              Saved <span className="text-[#0878FF]">Spots</span>
             </h1>
-            <p className="text-muted-foreground max-w-xl">
-              Your personal charging shortlist. Saved spots stay here across sessions so your favorite neighborhood outlets are one tap away from booking.
+            <p className="text-[#555F70] text-[15px] max-w-xl">
+              Your personal charging shortlist. Saved spots stay here across sessions so your favorite neighborhood outlets are one tap away.
             </p>
           </div>
 
           {/* Filter Tabs */}
-          <div className="flex items-center gap-2 mb-8 border-b border-border pb-3">
+          <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#EEF0F4] border border-[#DCE2EB] mb-8">
             {[
               { id: "saved", label: "Saved" },
               { id: "recent", label: "Recent" },
@@ -55,8 +60,8 @@ export default function SavedSpots() {
                 onClick={() => setTabFilter(tab.id)}
                 className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
                   tabFilter === tab.id
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "bg-muted/50 text-muted-foreground hover:text-foreground"
+                    ? "bg-[#0878FF] text-white shadow-sm"
+                    : "text-[#4C5566] hover:text-[#111318]"
                 }`}
               >
                 {tab.label}
@@ -65,14 +70,16 @@ export default function SavedSpots() {
           </div>
 
           {favorites.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center max-w-lg mx-auto">
-              <Heart className="w-12 h-12 text-muted-foreground/40 mx-auto mb-4" />
-              <h2 className="font-display font-bold text-2xl text-foreground mb-2">Nothing saved yet.</h2>
-              <p className="text-muted-foreground text-sm mb-6">
+            <div className="rounded-[24px] border border-[#E2E6ED] bg-white p-12 text-center max-w-lg mx-auto shadow-sm">
+              <div className="w-14 h-14 rounded-2xl bg-[#EEF0F4] text-[#0878FF] flex items-center justify-center mx-auto mb-4">
+                <Heart className="w-6 h-6" />
+              </div>
+              <h2 className="font-display font-bold text-2xl text-[#111318] mb-2">Nothing saved yet.</h2>
+              <p className="text-[#555F70] text-sm mb-6">
                 Tap the heart icon on any charging spot card to bookmark it for quick access.
               </p>
-              <Button onClick={() => navigate("/spots")} className="gradient-primary text-white border-0 font-bold px-6 py-3 rounded-xl shadow-md btn-forward">
-                <MapPin className="w-4 h-4 mr-2" /> Find a Charge
+              <Button onClick={() => navigate("/spots")} className="bg-[#0878FF] hover:bg-[#0666DC] text-white border-0 font-semibold px-7 py-3 h-auto rounded-full shadow-[0_12px_28px_-10px_rgba(8,120,255,0.55)]">
+                <MapPin className="w-4 h-4 mr-2" /> Find Chargers
               </Button>
             </div>
           ) : (

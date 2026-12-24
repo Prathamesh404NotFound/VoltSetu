@@ -13,8 +13,13 @@ import {
   NavigationControl,
   Marker,
   Popup,
+  setWorkerUrl,
   type GeoJSONSource,
 } from "maplibre-gl";
+
+if (typeof window !== "undefined") {
+  setWorkerUrl("/maplibre-gl/maplibre-gl-worker.mjs");
+}
 import "maplibre-gl/dist/maplibre-gl.css";
 import type GeoJSON from "geojson";
 import { ref, onValue } from "firebase/database";
@@ -304,21 +309,29 @@ export function StationMap({
         },
       });
 
-      // Cluster Count Text Layer
-      map.addLayer({
-        id: "ev-cluster-count",
-        type: "symbol",
-        source: "ev-stations",
-        filter: ["has", "point_count"],
-        layout: {
-          "text-field": "{point_count_abbreviated}",
-          "text-font": ["Noto Sans Regular", "Open Sans Bold", "Arial Unicode MS Regular"],
-          "text-size": 13,
-        },
-        paint: {
-          "text-color": "#FFFFFF",
-        },
-      });
+      // Cluster Count Text Layer (only when style provides glyphs)
+      if (!map.getLayer("ev-cluster-count") && map.getStyle()?.glyphs) {
+        try {
+          map.addLayer({
+            id: "ev-cluster-count",
+            type: "symbol",
+            source: "ev-stations",
+            filter: ["has", "point_count"],
+            layout: {
+              "text-field": ["get", "point_count_abbreviated"],
+              "text-font": ["Noto Sans Bold"],
+              "text-size": 13,
+              "text-allow-overlap": true,
+              "text-ignore-placement": true,
+            },
+            paint: {
+              "text-color": "#FFFFFF",
+            },
+          });
+        } catch (err) {
+          console.warn("Cluster count label skipped:", err);
+        }
+      }
 
       // High-Performance Vector Symbol Layer (Treatment 1)
       if (markerMode === "vector-layer" || markerMode === "hybrid") {

@@ -230,7 +230,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <ScrollToTop />
-          <div id="main-content" className="min-h-screen">
+          <div id="main-content" className="min-h-screen bg-[#FAFAFC]">
             <AppContent />
           </div>
         </BrowserRouter>

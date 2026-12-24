@@ -5,8 +5,11 @@
  * All map tiles, geocoding (Nominatim), and routing (OSRM) use pure OpenStreetMap endpoints.
  */
 
+const DEFAULT_GLYPHS_URL = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
+
 export const OPENSTREETMAP_STYLE = {
   version: 8 as const,
+  glyphs: DEFAULT_GLYPHS_URL,
   sources: {
     "osm-tiles": {
       type: "raster" as const,
@@ -34,7 +37,32 @@ export const OPENSTREETMAP_STYLE = {
 
 export const OSM_RASTER_STYLE = OPENSTREETMAP_STYLE;
 
-export const CARTO_RASTER_STYLE = OPENSTREETMAP_STYLE;
+export const CARTO_RASTER_STYLE = {
+  version: 8 as const,
+  glyphs: DEFAULT_GLYPHS_URL,
+  sources: {
+    "carto-voyager": {
+      type: "raster" as const,
+      tiles: [
+        "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+        "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+        "https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+      ],
+      tileSize: 256,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
+    },
+  },
+  layers: [
+    {
+      id: "carto-voyager-layer",
+      type: "raster" as const,
+      source: "carto-voyager",
+      minzoom: 0,
+      maxzoom: 20,
+    },
+  ],
+};
 
 export const MAP_CONFIG = {
   // Primary Map Style: Official OpenStreetMap Tiles (No API key required)

@@ -79,11 +79,21 @@ function BadgeCluster({ badges }: { badges: Array<{ key: string; node: ReactNode
 
 function ImagePlaceholder() {
   return (
-    <div className="w-full h-full bg-gradient-to-br from-primary/20 to-cyan-500/20 flex flex-col items-center justify-center">
-      <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center mb-2 shadow-md">
-        <Zap className="w-6 h-6 text-white" />
+    <div className="relative w-full h-full bg-[#EEF0F4] flex flex-col items-center justify-center overflow-hidden">
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 28% 22%, rgba(8, 120, 255, 0.14), transparent 58%), radial-gradient(circle at 80% 85%, rgba(66, 207, 255, 0.14), transparent 55%)",
+        }}
+        aria-hidden="true"
+      />
+      <div className="relative z-10 w-11 h-11 rounded-2xl bg-[#111318] flex items-center justify-center mb-2.5 shadow-[0_10px_22px_-10px_rgba(17,19,24,0.45)]">
+        <Zap className="w-5 h-5 text-[#42CFFF]" />
       </div>
-      <span className="text-primary font-black text-sm tracking-wide uppercase">ChargePush</span>
+      <span className="relative z-10 font-display text-[#111318]/80 font-bold text-[12px] tracking-[0.14em] uppercase">
+        ChargePush
+      </span>
     </div>
   );
 }
@@ -323,10 +333,10 @@ export default function SpotCard({
       onClick={handleCardPress}
       onPointerDown={handleCardPress}
       className={cn(
-        "group relative bg-gradient-to-b from-white via-white to-slate-50/70 rounded-2xl border border-slate-200/90 overflow-hidden shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06),0_10px_24px_-6px_rgba(15,23,42,0.06)] hover:shadow-[0_20px_40px_-10px_rgba(37,99,235,0.16)] transition-all duration-500 hover:-translate-y-1.5 flex flex-col h-full",
+        "group relative bg-white rounded-[22px] border border-[#E2E6ED] overflow-hidden shadow-[0_12px_32px_-18px_rgba(17,19,24,0.12)] hover:shadow-[0_22px_48px_-18px_rgba(17,19,24,0.18)] hover:border-[#C5D8F5] transition-all duration-300 hover:-translate-y-1 flex flex-col h-full",
         isPaused && "opacity-70 hover:translate-y-0",
-        isFeatured && "ring-2 ring-primary/40 border-primary/30",
-        popping && "scale-[1.03] -translate-y-1 shadow-2xl duration-150 z-10"
+        isFeatured && "ring-2 ring-[#0878FF]/30 border-[#0878FF]/35",
+        popping && "scale-[1.02] -translate-y-1 shadow-xl duration-150 z-10"
       )}
       style={{ transformOrigin: "center center" }}
     >
@@ -391,31 +401,31 @@ export default function SpotCard({
         {/* Source label + status badge header */}
         <div className="flex items-center justify-between gap-2 mb-3">
           {isNetworkStation ? (
-            <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1">
-              <Zap className="w-3 h-3 text-cyan-500" /> Network Station
+            <span className="px-2.5 py-0.5 rounded-full bg-[#111318] text-white text-[10.5px] font-bold uppercase tracking-[0.06em] flex items-center gap-1">
+              <Zap className="w-3 h-3 text-[#42CFFF]" /> Network Station
             </span>
           ) : (
-            <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1">
-              <Home className="w-3 h-3 text-primary" /> ChargePush Host
+            <span className="px-2.5 py-0.5 rounded-full bg-[#0878FF]/10 text-[#0878FF] text-[10.5px] font-bold uppercase tracking-[0.06em] flex items-center gap-1">
+              <Home className="w-3 h-3 text-[#0878FF]" /> ChargePush Partner
             </span>
           )}
 
           {/* 4-tier status indicator */}
           {isOpen === false ? (
-            <span className="px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 text-[11px] font-bold flex items-center gap-1">
+            <span className="px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 text-[10.5px] font-bold flex items-center gap-1">
               UNAVAILABLE
             </span>
           ) : isPaused ? (
-            <span className="px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20 text-[11px] font-bold flex items-center gap-1">
+            <span className="px-2 py-0.5 rounded-full bg-[#EEF0F4] text-[#5B6475] text-[10.5px] font-bold flex items-center gap-1">
               PAUSED
             </span>
           ) : availability?.isOccupied || liveStatus?.available === false ? (
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[11px] font-bold flex items-center gap-1">
+            <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 text-[10.5px] font-bold flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" /> OCCUPIED
             </span>
           ) : (
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[11px] font-bold flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> READY
+            <span className="px-2 py-0.5 rounded-full bg-[#16A34A]/10 text-[#15803D] text-[10.5px] font-bold flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" /> READY
             </span>
           )}
         </div>
@@ -425,12 +435,12 @@ export default function SpotCard({
             <FacilitiesChips amenities={amenities.slice(0, 4)} />
           </div>
         )}
-        <h3 className="font-display font-semibold text-lg text-card-foreground group-hover:text-primary transition-colors leading-tight mb-3">
+        <h3 className="font-display font-bold text-[18px] text-[#111318] group-hover:text-[#0878FF] transition-colors leading-snug tracking-tight mb-3">
           {name}
         </h3>
 
-        {/* Host trust + price emphasis in sunken slate panel */}
-        <div className="mb-4 bg-slate-100/70 p-3.5 rounded-xl border border-slate-200/70 shadow-inner-xs">
+        {/* Host trust + price emphasis */}
+        <div className="mb-3.5 bg-[#F4F6FA] p-3.5 rounded-2xl border border-[#E6EAF1]">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1.5">
             {hostId ? (
               <a
@@ -490,7 +500,7 @@ export default function SpotCard({
           })()}
         </div>
 
-        <div className="grid grid-cols-2 gap-y-3 gap-x-2 text-xs font-medium text-muted-foreground mb-5 mt-auto bg-background/60 p-2.5 rounded-xl border border-border/50">
+        <div className="grid grid-cols-2 gap-y-3 gap-x-2 text-xs font-medium text-[#555F70] mb-5 mt-auto bg-[#F4F6FA]/80 p-2.5 rounded-xl border border-[#E6EAF1]">
           {distance && (
             <span className="flex items-center gap-1.5" title="Distance">
               <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -544,7 +554,7 @@ export default function SpotCard({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl font-bold text-xs py-2.5 px-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5"
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-full font-semibold text-[13px] py-2.5 px-4 bg-[#111318] hover:bg-[#0878FF] text-white transition-colors"
             >
               <Navigation className="w-3.5 h-3.5 fill-current" /> Navigate on Maps
             </a>
@@ -554,8 +564,8 @@ export default function SpotCard({
               disabled={isOpen === false}
               aria-disabled={isOpen === false}
               className={cn(
-                "flex-1 rounded-xl font-semibold shadow-md gradient-primary text-white border-0 hover:opacity-90 hover:-translate-y-0.5 transition-all",
-                isOpen === false && "opacity-60 cursor-not-allowed hover:translate-y-0"
+                "flex-1 rounded-full font-semibold text-[13.5px] bg-[#0878FF] hover:bg-[#0666DC] text-white border-0 shadow-[0_10px_22px_-8px_rgba(8,120,255,0.5)] transition-all",
+                isOpen === false && "opacity-60 cursor-not-allowed"
               )}
             >
               {isOpen === false ? "Currently Closed" : isPaused ? "Temporarily Paused" : "Book / Request"}
@@ -566,7 +576,7 @@ export default function SpotCard({
             <Button
               onClick={handleBookNow}
               disabled={isOpen === false}
-              className="flex-1 rounded-xl font-semibold shadow-md bg-gradient-to-r from-cyan-600 to-blue-600 text-white border-0 hover:opacity-90"
+              className="flex-1 rounded-full font-semibold bg-[#111318] hover:bg-[#0878FF] text-white border-0"
             >
               Station Details
             </Button>
@@ -576,16 +586,16 @@ export default function SpotCard({
             <>
               <a
                 href={getPhoneLink()}
-                className="flex items-center justify-center w-10 h-10 rounded-xl border border-border bg-transparent hover:bg-muted transition-colors shrink-0"
+                className="flex items-center justify-center w-10 h-10 rounded-full border border-[#E2E6ED] bg-[#FAFAFC] hover:bg-[#EEF0F4] transition-colors shrink-0"
                 aria-label="Call host"
               >
-                <Phone className="w-4 h-4 text-muted-foreground" />
+                <Phone className="w-4 h-4 text-[#4C5566]" />
               </a>
               <a
                 href={getWhatsAppLink()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center w-10 h-10 rounded-xl border border-border bg-transparent hover:bg-muted transition-colors shrink-0"
+                className="flex items-center justify-center w-10 h-10 rounded-full border border-[#E2E6ED] bg-[#FAFAFC] hover:bg-[#EEF0F4] transition-colors shrink-0"
                 aria-label="Message host on WhatsApp"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4 fill-muted-foreground" aria-hidden="true">

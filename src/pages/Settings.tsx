@@ -115,8 +115,14 @@ export default function Settings() {
             <Link to="/dashboard"><ArrowLeft className="w-5 h-5" /></Link>
           </Button>
           <div>
-            <h1 className="font-display font-bold text-3xl text-foreground">Settings</h1>
-            <p className="text-muted-foreground text-sm">Manage your account preferences</p>
+            <div className="flex items-center gap-3 mb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0878FF]">
+                Account
+              </span>
+              <span className="w-8 h-px bg-[#0878FF]/45" aria-hidden="true" />
+            </div>
+            <h1 className="font-display font-bold text-[30px] sm:text-[36px] text-[#111318] tracking-[-0.03em]">Settings</h1>
+            <p className="text-[#555F70] text-[14px]">Manage your account preferences</p>
           </div>
         </div>
 

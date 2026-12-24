@@ -1,13 +1,9 @@
-/* VoltSetu Trip Planner (Round 13) — rider enters a start point and a
- * destination; the panel geocodes both, fetches a route from OSRM, and lists
- * all VoltSetu spots within a configurable corridor around the route.
- *
- * No map drawing to keep the chunk small: results are a distance-sorted list
- * with ₹/km prices so riders can pick the cheapest stop on their commute.
+/* ChargePush Trip Planner Panel — editorial styling matching landing system.
+ * Rider enters start & destination; geocodes via Nominatim, fetches OSRM route,
+ * and lists ChargePush spots within the corridor ranked by distance.
  */
 import { useState } from "react";
-import { MapPin, Navigation2, Loader2, BatteryCharging, Crosshair, Clock, MapPinned } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MapPin, Navigation2, Loader2, Crosshair, Clock, MapPinned, ArrowRight } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { useT } from "@/lib/i18n";
 import {
@@ -62,7 +58,6 @@ export function TripPlannerPanel({ spots, onPickSpot }: TripPlannerPanelProps) {
         setLoading(false);
         return;
       }
-      // Include only spots that actually carry coordinates for corridor matching.
       const indexed = spots.filter((s) => s.lat != null && s.lng != null);
       if (indexed.length === 0) {
         setError("No charging spots with locations are loaded yet. Please wait and try again.");
@@ -93,7 +88,7 @@ export function TripPlannerPanel({ spots, onPickSpot }: TripPlannerPanelProps) {
     setMyLocLoading(true);
     try {
       const pos = await new Promise<GeolocationPosition>((resolve, reject) =>
-        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 }),
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 })
       );
       setStartQuery(`${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`);
     } catch {
@@ -104,22 +99,30 @@ export function TripPlannerPanel({ spots, onPickSpot }: TripPlannerPanelProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-sm">
-      <div className="flex items-center gap-2 mb-3">
-        <Navigation2 className="w-4 h-4 text-primary" />
-        <h2 className="font-display font-bold text-base">{t("trip.title")}</h2>
-        <span className="text-xs text-muted-foreground hidden sm:inline">— {t("trip.subtitle")}</span>
+    <div className="rounded-[22px] border border-[#E2E6ED] bg-[#FAFAFC] p-4 sm:p-5">
+      <div className="flex items-center gap-2.5 mb-4">
+        <div className="w-8 h-8 rounded-xl bg-[#0878FF]/10 text-[#0878FF] flex items-center justify-center shrink-0">
+          <Navigation2 className="w-4 h-4" />
+        </div>
+        <div>
+          <h2 className="font-display font-bold text-[15.5px] text-[#111318] leading-tight">
+            {t("trip.title")}
+          </h2>
+          <p className="text-[12px] text-[#646E80] hidden sm:block">
+            {t("trip.subtitle")}
+          </p>
+        </div>
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="relative">
-          <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-green-500" />
+          <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#0878FF]" />
           <input
             value={startQuery}
             onChange={(e) => setStartQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handlePlan()}
-            placeholder={t("trip.start") + " (e.g. Kolhapur, Maharashtra)"}
-            className="w-full rounded-lg border border-border bg-background pl-9 pr-10 py-2.5 text-sm outline-none focus:border-primary transition-colors"
+            placeholder={t("trip.start") + " (e.g. Kolhapur)"}
+            className="w-full rounded-full border border-[#DCE2EB] bg-white pl-10 pr-10 py-3 text-sm text-[#111318] placeholder:text-[#8A94A6] outline-none focus:border-[#0878FF] focus:ring-2 focus:ring-[#0878FF]/20 transition-all"
           />
           <button
             type="button"
@@ -127,26 +130,26 @@ export function TripPlannerPanel({ spots, onPickSpot }: TripPlannerPanelProps) {
             disabled={myLocLoading}
             title="Use my current location as start"
             aria-label="Use my current location as start"
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#646E80] hover:text-[#0878FF] hover:bg-[#EEF0F4] transition-colors"
           >
             {myLocLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Crosshair className="w-3.5 h-3.5" />}
           </button>
         </div>
         <div className="relative">
-          <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-500" />
+          <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#111318]" />
           <input
             value={endQuery}
             onChange={(e) => setEndQuery(e.target.value)}
             placeholder={t("trip.destination") + " (e.g. Sangli)"}
             onKeyDown={(e) => e.key === "Enter" && handlePlan()}
-            className="w-full rounded-lg border border-border bg-background pl-9 pr-3 py-2.5 text-sm outline-none focus:border-primary transition-colors"
+            className="w-full rounded-full border border-[#DCE2EB] bg-white pl-10 pr-4 py-3 text-sm text-[#111318] placeholder:text-[#8A94A6] outline-none focus:border-[#0878FF] focus:ring-2 focus:ring-[#0878FF]/20 transition-all"
           />
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 flex-1 min-w-40">
-          <span className="text-xs text-muted-foreground whitespace-nowrap">{t("trip.corridor")}</span>
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        <div className="flex items-center gap-3 flex-1 min-w-48 bg-white border border-[#E2E6ED] rounded-full px-4 py-2">
+          <span className="text-[12px] font-medium text-[#646E80] whitespace-nowrap">{t("trip.corridor")}</span>
           <Slider
             value={[corridor]}
             min={1}
@@ -156,50 +159,64 @@ export function TripPlannerPanel({ spots, onPickSpot }: TripPlannerPanelProps) {
             className="flex-1"
             aria-label="Corridor radius in kilometers"
           />
-          <span className="text-xs font-semibold w-10 text-right">{corridor} km</span>
+          <span className="text-[12px] font-bold text-[#111318] w-10 text-right">{corridor} km</span>
         </div>
-        <Button onClick={handlePlan} disabled={loading} className="gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={handlePlan}
+          disabled={loading}
+          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#0878FF] hover:bg-[#0666DC] active:scale-[0.98] text-white text-[13.5px] font-semibold shadow-[0_10px_24px_-8px_rgba(8,120,255,0.52)] transition-all disabled:opacity-60 shrink-0"
+        >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Navigation2 className="w-4 h-4" />}
           {t("trip.plan")}
-        </Button>
+        </button>
       </div>
 
       {error && (
-        <p className="mt-3 text-xs text-red-500">{error}</p>
+        <p className="mt-3 text-[12.5px] font-medium text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2">
+          {error}
+        </p>
       )}
 
       {result && (
-        <div className="mt-4">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-semibold text-foreground">
+        <div className="mt-5 pt-4 border-t border-[#E2E6ED]">
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-[14px] font-bold text-[#111318]">
               {result.routeSpots.length} {t("trip.spotsFound")}
             </p>
-            <p className="text-xs text-muted-foreground">
-              {t("trip.distance")}: <span className="font-semibold text-foreground">{result.totalKm} km</span>
+            <p className="text-[12px] text-[#646E80]">
+              {t("trip.distance")}: <span className="font-bold text-[#111318]">{result.totalKm} km</span>
             </p>
           </div>
-          <ul className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+          <ul className="space-y-2 max-h-72 overflow-y-auto pr-1">
             {result.routeSpots.map((rs) => (
-              <li key={rs.spot.id} className="flex items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:border-primary/50 transition-colors">
-                <MapPinned className="w-4 h-4 text-primary shrink-0" />
+              <li
+                key={rs.spot.id}
+                className="flex items-center gap-3 rounded-2xl border border-[#E2E6ED] bg-white px-4 py-3 text-sm hover:border-[#0878FF]/40 transition-colors"
+              >
+                <div className="w-8 h-8 rounded-xl bg-[#EEF0F4] text-[#0878FF] flex items-center justify-center shrink-0">
+                  <MapPinned className="w-4 h-4" />
+                </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="font-medium truncate">{rs.spot.name}</p>
+                    <p className="font-semibold text-[#111318] truncate">{rs.spot.name}</p>
                     {rs.spot.isAvailable !== false && (
-                      <Clock className="w-3 h-3 text-ev-green shrink-0" title="Open now" />
+                      <Clock className="w-3 h-3 text-[#16A34A] shrink-0" title="Open now" />
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[12px] text-[#646E80]">
                     {rs.spot.city ? `${rs.spot.city} · ` : ""}
                     {rs.distanceFromStartKm} km from start · {rs.minDistanceToRouteKm} km off route
                     {rs.spot.pricePerHour ? ` · ₹${pricePerKmRs(rs.spot.pricePerHour)?.toFixed(2) ?? "—"}/km` : ""}
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => onPickSpot(rs.spot as TripSpot)}
-                  className="text-[11px] font-semibold text-primary hover:underline whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0878FF]/10 hover:bg-[#0878FF] text-[#0878FF] hover:text-white text-[11.5px] font-semibold transition-colors whitespace-nowrap"
                 >
-                  Book / Request
+                  Select
+                  <ArrowRight className="w-3 h-3" />
                 </button>
               </li>
             ))}
@@ -209,4 +226,3 @@ export function TripPlannerPanel({ spots, onPickSpot }: TripPlannerPanelProps) {
     </div>
   );
 }
-
